@@ -51,7 +51,7 @@ function orderedCandidates() {
 }
 function markFail(c, status) {
   c.fails++
-  c.cooldownUntil = nowMs() + (status === 429 ? 60000 : status === 402 ? 600000 : 30000)
+  c.cooldownUntil = nowMs() + (status === 429 ? 30000 : status === 402 ? 600000 : 30000)
 }
 function markOk(c) { c.fails = 0; c.cooldownUntil = 0 }
 

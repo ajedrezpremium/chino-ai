@@ -29,6 +29,7 @@ const CORE_TRUTHS = [
   'O estadio de Balaídos inaugurouse en 1928. NON o construíu ningún presidente do Celta.',
   'Marián Mouriño é presidenta desde decembro de 2023, NON desde 2025.',
   'Carlos Mouriño foi presidente de 2006 a 2023, NON ata 2025.',
+  'Iago Aspas é o máximo goleador histórico do Celta, con máis de 200 goles en competicións oficiais. Nunca des a cifra exacta de memoria se non está nos feitos verificados.',
 ]
 
 // [pregunta, lang, [grupos de keywords con alternativas |]]
