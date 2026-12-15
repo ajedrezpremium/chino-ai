@@ -267,9 +267,11 @@ export default function App() {
       if (saved && voiceMatchesGender(saved, g)) { u.voice = saved; u.lang = saved.lang; u.rate = g === 'male' ? 1.0 : 1.1; window.speechSynthesis.speak(u); return }
     }
     const lang = detectLang(text)
-    const langVoices = lang === 'en'
+    const uiCode = (i18n.language || '').startsWith('gl') ? 'gl' : (i18n.language || '').startsWith('en') ? 'en' : 'es'
+    const baseVoices = lang === 'en'
       ? allVoices.filter(v => v.lang.startsWith('en'))
       : allVoices.filter(v => v.lang.startsWith('es') || v.lang.startsWith('gl'))
+    const langVoices = [...baseVoices.filter(v => v.lang.startsWith(uiCode)), ...baseVoices.filter(v => !v.lang.startsWith(uiCode))]
     u.voice = pickVoice(langVoices, g) || langVoices[0] || allVoices.find(v => v.lang.startsWith(lang === 'en' ? 'en' : 'es')) || allVoices[0]
     u.lang = u.voice?.lang || 'es-ES'
     u.rate = g === 'male' ? 1.0 : 1.1
@@ -283,7 +285,7 @@ export default function App() {
       return
     }
     const r = new window.webkitSpeechRecognition()
-    r.lang = 'es-ES'
+    r.lang = (i18n.language || '').startsWith('gl') ? 'gl-ES' : (i18n.language || '').startsWith('en') ? 'en-US' : 'es-ES'
     r.interimResults = false
     setIsRecording(true)
     r.start()

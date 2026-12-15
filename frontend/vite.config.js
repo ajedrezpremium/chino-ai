@@ -27,6 +27,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,svg,json,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        globIgnores: ['**/chino-avatar.png'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/kxfokjtfzdznvfykumxy\.supabase\.co\/rest\/v1\/.*/i,

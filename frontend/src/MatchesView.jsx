@@ -183,7 +183,7 @@ export default function MatchesView({ onClose, supabase, embedded = false }) {
             </button>
             <div className="bg-slate-800/80 border border-blue-500/20 rounded-2xl p-5 shadow-lg">
               <div className="text-center mb-4">
-                <p className="text-[10px] text-slate-500 uppercase tracking-wider">{selectedMatch.competition}</p>
+                <p className="text-[10px] text-slate-500 uppercase tracking-wider">{selectedMatch.competition}{selectedMatch.source === 'seed' && <span className="ml-1 normal-case text-[8px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded-full font-bold">{i18n.language?.startsWith('en') ? 'Illustrative data' : 'Datos ilustrativos'}</span>}</p>
                 <p className="text-xs text-slate-400 mt-1">{selectedMatch.date} · {selectedMatch.round}</p>
                 <p className="text-2xl font-black text-white mt-3">
                   {selectedMatch.home ? 'Celta' : selectedMatch.opponent} <span className="text-blue-400 mx-2">vs</span>
@@ -323,7 +323,7 @@ export default function MatchesView({ onClose, supabase, embedded = false }) {
                     className="w-full text-left p-3 hover:bg-slate-700/40 transition-colors">
                     <div className="flex items-center justify-between">
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] text-slate-500">{m.date} · {m.competition}</p>
+                        <p className="text-[10px] text-slate-500">{m.date} · {m.competition}{m.source === 'seed' && <span className="ml-1 text-[8px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded-full font-bold">{i18n.language?.startsWith('en') ? 'Illustrative data' : 'Datos ilustrativos'}</span>}</p>
                         <p className="text-sm font-bold text-white mt-0.5 truncate">
                           {m.home ? `${t('matches.celta')} vs ${m.opponent}` : `${m.opponent} vs ${t('matches.celta')}`}
                         </p>

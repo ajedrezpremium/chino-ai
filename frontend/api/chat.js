@@ -88,6 +88,41 @@ function clamp(n, lo, hi, fallback) {
   return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback
 }
 
+async function authUserId(token, SB, ANON) {
+  if (!token || typeof token !== 'string') return null
+  try {
+    const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${token}` } })
+    if (!r.ok) return null
+    const user = await r.json().catch(() => null)
+    return user?.id || null
+  } catch { return null }
+}
+
+// Perfil del celtista (Fase 3): si hay sesión verificada y el usuario completó
+// su perfil, se inyecta como contexto para personalizar (nunca al revés: sin
+// sesión válida no se lee ni se inyecta nada).
+async function buildProfileContext(token) {
+  const SB = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
+  const ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''
+  if (!SB || !ANON) return null
+  const uid = await authUserId(token, SB, ANON)
+  if (!uid) return null
+  const rows = await fetchSB(`user_profiles?id=eq.${uid}&select=es_abonado,abonado_desde,pena,localidad,sigue_femenino,sigue_b&limit=1`)
+  const p = Array.isArray(rows) ? rows[0] : null
+  if (!p) return null
+  const parts = []
+  if (p.es_abonado) parts.push(`abonado del RC Celta${p.abonado_desde ? ' desde ' + p.abonado_desde : ''}`)
+  if (p.pena) parts.push(`peña: ${String(p.pena).slice(0, 80)}`)
+  if (p.localidad) parts.push(`localidad: ${String(p.localidad).slice(0, 80)}`)
+  const sig = []
+  if (p.sigue_femenino) sig.push('As Celtas (femenino)')
+  if (p.sigue_b) sig.push('Celta B/Gran Peña')
+  if (sig.length) parts.push(`sigue también a ${sig.join(' y ')}`)
+  return parts.length
+    ? `PERFIL DEL USUARIO (sesión verificada; tenlo en cuenta con naturalidad, sin recitarlo): ${parts.join(' · ')}`
+    : null
+}
+
 // ── Verificación de acceso empresa (sesión Supabase + rol si existe columna) ─
 async function verifyEmpresa(token) {
   if (!token || typeof token !== 'string') return false
@@ -96,12 +131,9 @@ async function verifyEmpresa(token) {
   const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   if (!SB || !ANON) return false
   try {
-    const uRes = await fetch(`${SB}/auth/v1/user`, {
-      headers: { apikey: ANON, Authorization: `Bearer ${token}` },
-    })
-    if (!uRes.ok) return false
-    const user = await uRes.json().catch(() => null)
-    if (!user?.id) return false
+    const uid = await authUserId(token, SB, ANON)
+    if (!uid) return false
+    const user = { id: uid }
     if (!SERVICE) return true // autenticado; sin service key no se puede leer rol ajeno
     const pRes = await fetch(`${SB}/rest/v1/user_profiles?id=eq.${user.id}&select=role`, {
       headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
@@ -307,7 +339,9 @@ export default async function handler(req, res) {
   // inyecta el servidor, no el cliente. Empresa exige sesión verificada.
   const agent = typeof body.agentId === 'string' ? agentById(body.agentId) : null
   const toolCtx = agent ? await buildToolContext(agent.id) : null
+  const profileCtx = await buildProfileContext(body.accessToken)
   const inserts = []
+  if (profileCtx) inserts.push({ role: 'system', content: profileCtx })
   if (toolCtx) inserts.push({ role: 'system', content: toolCtx })
   if (agent) {
     const allowed = agent.audience !== 'empresa' || (await verifyEmpresa(body.accessToken))

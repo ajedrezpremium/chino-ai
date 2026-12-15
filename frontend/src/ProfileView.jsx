@@ -12,6 +12,14 @@ export default function ProfileView({ supabase, user, agentGender, setAgentGende
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const { t, i18n } = useTranslation()
+  const [celtista, setCeltista] = useState({ es_abonado: false, abonado_desde: '', pena: '', localidad: '', sigue_femenino: false, sigue_b: false })
+  const [celtistaSaved, setCeltistaSaved] = useState(false)
+  const lang = i18n.language?.startsWith('gl') ? 'gl' : i18n.language?.startsWith('en') ? 'en' : 'es'
+  const L = {
+    gl: { title: 'O teu perfil celeste', abonado: 'Son abonado/a', desde: 'Abonado desde (ano)', pena: 'Peña', localidad: 'Localidade', fem: 'Sigo a As Celtas (femenino)', b: 'Sigo ao Celta B / Gran Peña', save: 'Gardar', saved: 'Gardado ✓', hint: 'Chiño usará isto para personalizar as respostas (sesión verificada).' },
+    es: { title: 'Tu perfil celeste', abonado: 'Soy abonado/a', desde: 'Abonado desde (año)', pena: 'Peña', localidad: 'Localidad', fem: 'Sigo a As Celtas (femenino)', b: 'Sigo al Celta B / Gran Peña', save: 'Guardar', saved: 'Guardado ✓', hint: 'Chiño usará esto para personalizar las respuestas (sesión verificada).' },
+    en: { title: 'Your Celta profile', abonado: 'I am a season ticket holder', desde: 'Season ticket holder since (year)', pena: 'Supporters club (peña)', localidad: 'Town/city', fem: 'I follow As Celtas (women)', b: 'I follow Celta B / Gran Peña', save: 'Save', saved: 'Saved ✓', hint: 'Chiño will use this to personalise answers (verified session).' },
+  }[lang]
 
   useEffect(() => {
     if (!user?.id) return
@@ -21,7 +29,18 @@ export default function ProfileView({ supabase, user, agentGender, setAgentGende
 
   const loadProfile = async () => {
     const { data } = await supabase.from('user_profiles').select('*').eq('id', user.id).single()
-    if (data) { setProfile(data); setDisplayName(data.display_name || data.username || t('rankings.fan_default')) }
+    if (data) {
+      setProfile(data)
+      setDisplayName(data.display_name || data.username || t('rankings.fan_default'))
+      setCeltista({
+        es_abonado: !!data.es_abonado,
+        abonado_desde: data.abonado_desde || '',
+        pena: data.pena || '',
+        localidad: data.localidad || '',
+        sigue_femenino: !!data.sigue_femenino,
+        sigue_b: !!data.sigue_b,
+      })
+    }
   }
 
   const loadGamerStats = async () => {
@@ -43,6 +62,20 @@ export default function ProfileView({ supabase, user, agentGender, setAgentGende
     setSaved(true)
     setEditing(false)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  const saveCeltista = async () => {
+    const year = parseInt(celtista.abonado_desde, 10)
+    await supabase.from('user_profiles').update({
+      es_abonado: !!celtista.es_abonado,
+      abonado_desde: Number.isFinite(year) && year >= 1923 && year <= 2100 ? year : null,
+      pena: celtista.pena?.trim() || null,
+      localidad: celtista.localidad?.trim() || null,
+      sigue_femenino: !!celtista.sigue_femenino,
+      sigue_b: !!celtista.sigue_b,
+    }).eq('id', user.id)
+    setCeltistaSaved(true)
+    setTimeout(() => setCeltistaSaved(false), 2000)
   }
 
   const handleSignOut = async () => {
@@ -224,6 +257,42 @@ export default function ProfileView({ supabase, user, agentGender, setAgentGende
                 </button>
               )
             ))}
+          </div>
+        </motion.div>
+
+        {/* Perfil celeste (personalización) */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.33 }}
+          className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Star size={16} className="text-sky-400" />
+            <h3 className="font-bold text-white text-sm">⚽ {L.title}</h3>
+          </div>
+          <p className="text-[10px] text-slate-500 mb-3">{L.hint}</p>
+          <div className="space-y-2">
+            {[{ key: 'es_abonado', label: L.abonado }, { key: 'sigue_femenino', label: L.fem }, { key: 'sigue_b', label: L.b }].map(f => (
+              <div key={f.key} className="flex items-center justify-between bg-slate-900/50 rounded-xl px-4 py-3">
+                <span className="text-sm text-white">{f.label}</span>
+                <button onClick={() => setCeltista(prev => ({ ...prev, [f.key]: !prev[f.key] }))}
+                  className={`text-xs px-3 py-1.5 rounded-full font-bold transition-colors ${celtista[f.key] ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-400'}`}>
+                  {celtista[f.key] ? '✓' : '—'}
+                </button>
+              </div>
+            ))}
+            <div className="grid grid-cols-2 gap-2">
+              <input value={celtista.abonado_desde} onChange={e => setCeltista(prev => ({ ...prev, abonado_desde: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }))}
+                placeholder={L.desde} inputMode="numeric"
+                className="bg-slate-900/50 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+              <input value={celtista.localidad} onChange={e => setCeltista(prev => ({ ...prev, localidad: e.target.value }))}
+                placeholder={L.localidad}
+                className="bg-slate-900/50 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <input value={celtista.pena} onChange={e => setCeltista(prev => ({ ...prev, pena: e.target.value }))}
+              placeholder={L.pena}
+              className="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <button onClick={saveCeltista}
+              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+              {celtistaSaved ? L.saved : L.save}
+            </button>
           </div>
         </motion.div>
 
