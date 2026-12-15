@@ -1,0 +1,25 @@
+name: Sync Celta (ESPN → Supabase)
+
+# Sincroniza partidos, clasificación y plantilla reales cada día a las 06:00 UTC.
+# Requiere el secret SUPABASE_DB_PASSWORD en GitHub (Settings → Secrets → Actions).
+# Lanzamiento manual: pestaña Actions → "Sync Celta (ESPN → Supabase)" → Run workflow.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install psycopg2-binary
+      - name: Sincronizar datos canónicos del Celta
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: python ingestion/sync_celta.py
