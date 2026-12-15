@@ -3,6 +3,8 @@
 // 3) gpt-4o-mini de pago como último recurso. Cada tarefa escolle a mellor opción
 // dispoñible e cae ao seguinte ante 402/403/404/429/5xx ou resposta baleira.
 
+import { chatWithFallback } from './free-llm'
+
 const ENV_CHAIN = (import.meta.env.VITE_CHAT_MODELS || '')
   .split(',')
   .map((s) => s.trim())
@@ -81,5 +83,14 @@ export async function chatComplete(messages, { temperature = 0.3, maxTokens = 12
       }
     }
   }
+
+  // Refuerzo gratuito multi-proveedor (Groq → Gemini → Cohere → Cloudflare → OVH)
+  try {
+    const fb = await chatWithFallback(messages, { temperature, maxTokens })
+    return { text: fb.text, model: fb.model, provider: fb.provider }
+  } catch (fbErr) {
+    lastError = fbErr
+  }
+
   throw lastError || new Error('No model available')
 }

@@ -191,6 +191,11 @@ export default function RankingsView({ supabase, user, onClose, initialTab = 'pl
     return `${t('rankings.fan_default')} #${String(f.id).slice(-3)}`
   }
 
+  const comuName = (u) => {
+    if (user && u.user_id === user.id) return t('rankings.you')
+    return u.name || u.display_name || u.username || t('rankings.fan_default')
+  }
+
   const TabButton = ({ id, label, icon }) => (
     <button onClick={() => setTab(id)}
       className={`flex-1 text-xs py-2 rounded-lg font-bold transition-all ${tab === id ? 'bg-blue-600 text-white shadow' : 'bg-slate-800 text-slate-400'}`}>

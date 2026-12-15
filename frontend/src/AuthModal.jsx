@@ -101,7 +101,7 @@ export default function AuthModal({ supabase, onClose }) {
         </button>
         <div className="text-center mb-5">
           <div className="w-14 h-14 mx-auto mb-2 rounded-full bg-blue-600/30 border-2 border-blue-400/30 overflow-hidden">
-            <img src="/chino-avatar.png" alt="" className="w-full h-full object-cover" />
+            <img src="/chino-avatar.webp" alt="" className="w-full h-full object-cover" />
           </div>
           <h2 className="text-xl font-black text-white">{t('app.title')}</h2>
           <p className="text-xs text-slate-400 mt-1">{mode === 'login' ? t('auth.login_title') : t('auth.signup_title')}</p>

@@ -9,6 +9,7 @@ import { SYSTEM_PROMPT } from './chino-knowledge'
 import { LIGA_AGENT_SNAPSHOT } from './liga-data'
 import { chatComplete } from './ai-models'
 import PitchXI from './PitchXI'
+import { routeAgent } from './agents'
 import LiveResultsBanner from './LiveResultsBanner'
 import PushNotif from './PushNotif'
 import XpBar, { awardXp } from './XpBar'
@@ -447,13 +448,20 @@ export default function App() {
           ? `Resumen de conversaciones anteriores (recuérdalas):\n${summaryCache.join('\n---\n')}`
           : ''
 
+        // Router de subagentes: el orquestador elige especialista (empresa solo con acceso)
+        const routedAgent = routeAgent(userText, adminMode)
+        // Memoria conversacional: últimos turnos de esta sesión (antes: amnesia total)
+        const historyMsgs = messages.slice(-12).filter(m => m.text).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
+
         const apiMessages = [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'system', content: `Hechos verificados:\n${finalFactsStr}` },
           { role: 'system', content: LIGA_AGENT_SNAPSHOT },
+          { role: 'system', content: routedAgent.addendum },
           ...(correctionsStr ? [{ role: 'system', content: `Correcciones recientes de usuarios (aprende de ellas):\n${correctionsStr}` }] : []),
           ...(memoryStr ? [{ role: 'system', content: memoryStr }] : []),
           { role: 'system', content: `🚨 IDIOMA: ${detectLang(userText) === 'gl' ? 'O usuario escribiu en GALEGO. RESPONDE SÓ EN GALEGO. 0 palabras en español ou inglés. REVISA a túa resposta e elimina calquera palabra noutro idioma.' : detectLang(userText) === 'en' ? 'The user wrote in ENGLISH. Respond ONLY in English. 0 words in Spanish or Galician. CHECK your response and remove any non-English words.' : 'El usuario escribió en ESPAÑOL. RESPONDE SÓ EN ESPAÑOL. 0 palabras en gallego o inglés. REVISA tu respuesta y elimina cualquier palabra en otro idioma.'}` },
+          ...historyMsgs,
           { role: 'user', content: userText }
         ]
 
@@ -476,9 +484,11 @@ export default function App() {
         if (hasCupon) hasCupon.forEach(m => { const c = m.match(/\[CUPON:\s*([A-Z0-9_-]+)\]/i); if (c?.[1]) coupons.push(c[1].toUpperCase()) })
         const aiText = raw.replace(/\[OFERTA:[^\]]+\]\([^)]+\)/g, '').replace(/\[ENLACE:[^\]]+\]\([^)]+\)/g, '').replace(/\[CUPON:\s*[A-Z0-9_-]+\]/gi, '').replace('[PITCHXI]', '').trim()
         const hasCommercial = actions.length > 0 || coupons.length > 0
-        setMessages(prev => [...prev, { role: 'agent', text: aiText, showPitch, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }])
+        setMessages(prev => [...prev, { role: 'agent', text: aiText, showPitch, agentId: routedAgent.id, agentName: routedAgent.name, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }])
         saveMessage('agent', aiText, hasCommercial)
-        speak(aiText, agentGender)
+        // TTS automático solo en respuestas cortas (saludos/datos sueltos);
+        // las largas se escuchan con el botón, no se leen enteras por sorpresa
+        if (aiText.length <= 220) speak(aiText, agentGender)
         awardXp(supabase, user?.id, 'chat_message').then(r => {
           if (r) {
             setXpToast({ gain: r.gain, streak: r.streakBonus })
@@ -531,7 +541,7 @@ export default function App() {
         <header className="z-10 p-4 bg-slate-800/80 backdrop-blur-md border-b border-blue-500/30 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-full overflow-hidden shadow-lg flex-shrink-0 cursor-pointer ${agentGender === 'male' ? 'shadow-blue-500/50 bg-blue-600' : 'shadow-pink-500/50 bg-pink-600'}`} onClick={handleGoLanding} title={t('app.back_landing')}>
-            <img src="/chino-avatar.png" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} className="w-full h-full object-cover" />
+            <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="font-bold text-lg leading-tight">{t('app.title')}</h1>
@@ -703,7 +713,7 @@ export default function App() {
                   className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {showAvatar && (
                     <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-blue-600 shadow-lg shadow-blue-500/30 ring-2 ring-blue-400/30">
-                      <img src="/chino-avatar.png" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
+                      <img src="/chino-avatar.webp" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
                     </div>
                   )}
                   {!showAvatar && msg.role === 'agent' && <div className="w-8 flex-shrink-0" />}
@@ -713,6 +723,9 @@ export default function App() {
                       : 'bg-slate-800/90 border border-blue-500/20 text-gray-100 rounded-2xl rounded-bl-sm shadow-lg shadow-black/20'}`}>
                       {!sameSender && msg.role === 'user' && (
                         <p className="text-[10px] text-blue-200/70 mb-1 font-medium">{user?.email?.split('@')[0] || t('app.avatar_female')}</p>
+                      )}
+                      {msg.role === 'agent' && msg.agentName && (
+                        <p className="text-[9px] font-bold text-blue-300/80 mb-1 uppercase tracking-wider">⚽ {msg.agentName}</p>
                       )}
                       <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                       {msg.role === 'agent' && msg.showPitch && <PitchXI />}
@@ -812,7 +825,7 @@ export default function App() {
             {isLoading && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-end gap-2">
                 <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-blue-600 shadow-lg shadow-blue-500/30 ring-2 ring-blue-400/30">
-                  <img src="/chino-avatar.png" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
+                  <img src="/chino-avatar.webp" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
                 </div>
                 <div className="bg-slate-800/90 border border-blue-500/20 rounded-2xl rounded-bl-sm shadow-lg shadow-black/20 px-4 py-3">
                   <div className="flex items-center gap-2">
