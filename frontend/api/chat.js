@@ -266,10 +266,14 @@ async function buildToolContext(agentId) {
     const today = new Date().toISOString().slice(0, 10)
     const lines = []
     if (agentId === 'competicion' || agentId === 'plantilla') {
-      const [next, recent, table] = await Promise.all([
+      const curSeason = seasonActual()
+      const prevStart = parseInt(curSeason.slice(0, 4), 10) - 1
+      const prevSeason = `${prevStart}-${String(prevStart + 1).slice(-2)}`
+      const [next, recent, table, prevTable] = await Promise.all([
         fetchSB(`match_history?select=date,competition,opponent,home,venue&result=is.null&date=gte.${today}&order=date.asc&limit=3`),
         fetchSB(`match_history?select=date,competition,opponent,home,result&date=lte.${today}&order=date.desc&limit=5`),
-        fetchSB(`liga_standings?select=pos,team,points,played,zone&season=eq.${seasonActual()}&order=pos.asc&limit=20`),
+        fetchSB(`liga_standings?select=pos,team,points,played,zone&season=eq.${curSeason}&order=pos.asc&limit=20`),
+        fetchSB(`liga_standings?select=pos,team,points,played,zone&season=eq.${prevSeason}&order=pos.asc&limit=20`),
       ])
       const nextRows = Array.isArray(next) ? next : []
       const recentRows = (Array.isArray(recent) ? recent : []).filter((m) => m.result)
@@ -278,13 +282,17 @@ async function buildToolContext(agentId) {
       if (Array.isArray(table) && table.length) {
         const celta = table.find((t) => t.team === 'RC Celta')
         const leader = table[0]
-        if (celta) lines.push(`Clasificación ${seasonActual()}: Celta ${celta.pos}º con ${celta.points} pts en ${celta.played} partidos. Líder: ${leader.team} (${leader.points} pts).`)
+        if (celta) lines.push(`Clasificación ${curSeason}: Celta ${celta.pos}º con ${celta.points} pts en ${celta.played} partidos. Líder: ${leader.team} (${leader.points} pts).`)
+      }
+      if (Array.isArray(prevTable) && prevTable.length) {
+        const pc = prevTable.find((t) => t.team === 'RC Celta')
+        if (pc) lines.push(`Temporada pasada (${prevSeason}, final): Celta ${pc.pos}º con ${pc.points} pts.`)
       }
     }
     if (agentId === 'servicio') {
-      const ofertas = await fetchSB(`ofertas_celta?select=titulo,precio_texto,url&or=(vigente_hasta.is.null,vigente_hasta.gte.${today})&order=titulo.asc&limit=10`)
+      const ofertas = await fetchSB(`ofertas_celta?select=titulo,precio_texto,descripcion,url&or=(vigente_hasta.is.null,vigente_hasta.gte.${today})&order=titulo.asc&limit=10`)
       if (Array.isArray(ofertas) && ofertas.length) {
-        lines.push('Ofertas/servicios vigentes verificados:', ...ofertas.map((o) => `- ${o.titulo}: ${o.precio_texto || ''} (${o.url || 'sin enlace'})`))
+        lines.push('Ofertas/servicios vigentes verificados:', ...ofertas.map((o) => `- ${o.titulo}: ${o.precio_texto || ''}${o.descripcion ? ' — ' + String(o.descripcion).slice(0, 320) : ''} (${o.url || 'sin enlace'})`))
       }
     }
     return lines.length

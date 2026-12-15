@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Medal, Settings, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History } from 'lucide-react'
+import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import ErrorBoundary from './ErrorBoundary'
 import { GaliciaFlag, SpainFlag, UKFlag } from './i18n/LanguageSwitcher'
 import { SYSTEM_PROMPT } from './chino-knowledge'
-import { LIGA_AGENT_SNAPSHOT } from './liga-data'
 import { chatComplete, stripThink } from './ai-models'
 import PitchXI from './PitchXI'
 import { routeAgent } from './agents'
@@ -43,7 +42,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [currentTab, setCurrentTab] = useState('chat')
   const [rankingTab, setRankingTab] = useState('players')
-  const [adminMode, setAdminMode] = useState(() => localStorage.getItem('chino_admin') === 'true')
+  const [userRole, setUserRole] = useState('aficionado')
+  const empresaAccess = ['admin', 'empresa', 'directivo', 'staff', 'fundacion', 'proveedor'].includes(userRole)
   const [showLanding, setShowLanding] = useState(() => sessionStorage.getItem('chino_landing') !== 'true')
   const [user, setUser] = useState(null)
   const [showAuth, setShowAuth] = useState(false)
@@ -72,11 +72,16 @@ export default function App() {
     localStorage.setItem('chino_theme', theme)
   }, [theme])
 
-  const toggleAdmin = () => {
-    const next = !adminMode
-    setAdminMode(next)
-    localStorage.setItem('chino_admin', next.toString())
-  }
+  // Rol real desde user_profiles (BD): gobierna la vista Business y los
+  // subagentes de empresa. Sin sesión o sin rol, 'aficionado' (fail-closed).
+  useEffect(() => {
+    if (!user?.id) { setUserRole('aficionado'); return }
+    let alive = true
+    supabase.from('user_profiles').select('role').eq('id', user.id).single()
+      .then(({ data }) => { if (alive) setUserRole(data?.role || 'aficionado') })
+      .catch(() => { if (alive) setUserRole('aficionado') })
+    return () => { alive = false }
+  }, [user?.id])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -466,14 +471,15 @@ export default function App() {
           : ''
 
         // Router de subagentes: el orquestador elige especialista (empresa solo con acceso)
-        const routedAgent = routeAgent(userText, adminMode)
+        const routedAgent = routeAgent(userText, empresaAccess)
         // Memoria conversacional: últimos turnos de esta sesión (antes: amnesia total)
         const historyMsgs = messages.slice(-12).filter(m => m.text).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
 
         const apiMessages = [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'system', content: `Hechos verificados:\n${finalFactsStr}` },
-          { role: 'system', content: LIGA_AGENT_SNAPSHOT },
+          // Sin snapshot estático de Liga: la clasificación vigente la inyecta el
+          // servidor desde liga_standings (herramienta de Competición).
           // El addendum del subagente lo inyecta el SERVIDOR según agentId (empresa exige sesión verificada)
           ...(correctionsStr ? [{ role: 'system', content: `Correcciones recientes de usuarios (aprende de ellas):\n${correctionsStr}` }] : []),
           ...(memoryStr ? [{ role: 'system', content: memoryStr }] : []),
@@ -600,18 +606,13 @@ export default function App() {
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'sections' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Sparkles size={11} className="inline mr-0.5" />{t('header.seccions')}
           </button>
-          {adminMode && (
+          {empresaAccess && (
             <button onClick={() => setCurrentTab('biz')}
               className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'biz' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
               <BarChart3 size={11} className="inline mr-0.5" />{t('header.biz')}
             </button>
           )}
           <div className="w-px h-6 bg-slate-600 mx-1" />
-          <button onClick={toggleAdmin}
-            className="p-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400">
-            <Settings size={13} />
-          </button>
-
           <button onClick={() => setAgentGender(g => {
               const newG = g === 'male' ? 'female' : 'male'
               setMessages([{ role: 'agent', text: newG === 'male' ? t('chat.switch_male') : t('chat.switch_female') }])
@@ -716,7 +717,7 @@ export default function App() {
       ) : currentTab === 'historial' ? (
         <HistorialView supabase={supabase} onClose={() => setCurrentTab('chat')} />
       ) : currentTab === 'sections' ? (
-        <SectionsView onClose={() => setCurrentTab('chat')} />
+        <SectionsView supabase={supabase} onClose={() => setCurrentTab('chat')} />
       ) : currentTab === 'biz' ? (
         <BusinessView supabase={supabase} onClose={() => setCurrentTab('chat')} />
       ) : currentTab === 'academy' ? (
