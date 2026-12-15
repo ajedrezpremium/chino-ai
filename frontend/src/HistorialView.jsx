@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { ArrowLeft, History, Table2, Swords, ExternalLink, Search, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import MatchesView from './MatchesView'
@@ -18,14 +18,34 @@ const zoneBadge = {
   relegation: 'DES',
 }
 
-function LeagueTable() {
+function LeagueTable({ supabase }) {
   const { t } = useTranslation()
   const [season, setSeason] = useState('2026-27')
   const [search, setSearch] = useState('')
+  const [dbRows, setDbRows] = useState({ '2025-26': [], '2026-27': [] })
 
+  // Datos canónicos sincronizados (liga_standings, ESPN vía sync_celta.py);
+  // si no hay datos suficientes, se usa el snapshot estático de liga-data.js
+  useEffect(() => {
+    if (!supabase) return
+    let alive = true
+    ;(async () => {
+      const out = {}
+      for (const s of ['2025-26', '2026-27']) {
+        const { data } = await supabase.from('liga_standings').select('pos,team,played,won,drawn,lost,gf,ga,gd,points,zone').eq('season', s).order('pos', { ascending: true })
+        if (data?.length >= 10) {
+          out[s] = data.map(r => ({ pos: r.pos, team: r.team, p: r.played, w: r.won, d: r.drawn, l: r.lost, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.points, zone: r.zone }))
+        }
+      }
+      if (alive) setDbRows(out)
+    })()
+    return () => { alive = false }
+  }, [supabase])
+
+  const dbSeasonRows = (dbRows[season] || []).filter(r => r.team.toLowerCase().includes(search.toLowerCase()))
   const rows = season === '2025-26'
-    ? LIGA_TEAMS_2526.filter(r => r.team.toLowerCase().includes(search.toLowerCase()))
-    : null
+    ? (dbSeasonRows.length >= 10 ? dbSeasonRows : LIGA_TEAMS_2526.filter(r => r.team.toLowerCase().includes(search.toLowerCase())))
+    : (dbSeasonRows.length >= 10 ? dbSeasonRows : null)
 
   return (
     <div className="flex flex-col min-h-0 lg:h-full">
@@ -40,7 +60,7 @@ function LeagueTable() {
         </button>
       </div>
 
-      {season === '2025-26' ? (
+      {rows ? (
         <>
           <div className="relative mb-2">
             <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -48,7 +68,7 @@ function LeagueTable() {
               placeholder={t('historial.search_placeholder')}
               className="w-full bg-slate-800 border border-slate-700 rounded-full pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500" />
           </div>
-          <p className="text-[10px] text-slate-500 mb-2">Táboa final oficial · {LIGA_2526_NOTES.champion} · O Celta, 6º → Europa League</p>
+          <p className="text-[10px] text-slate-500 mb-2">{season === '2025-26' ? <>Táboa final oficial · {LIGA_2526_NOTES.champion} · O Celta, 6º → Europa League</> : <>Clasificación en curso · datos canónicos sincronizados (ESPN)</>}</p>
           <div className="overflow-x-auto rounded-xl border border-slate-700/50">
             <table className="w-full text-[11px]">
               <thead>
@@ -173,7 +193,7 @@ export default function HistorialView({ supabase, onClose }) {
             <p className="hidden lg:flex items-center gap-1.5 text-xs font-bold text-slate-300 pb-2">
               <Table2 size={13} className="text-yellow-400" />{t('historial.clasificacion_liga')}
             </p>
-            <LeagueTable />
+            <LeagueTable supabase={supabase} />
           </div>
         </div>
       </div>

@@ -202,6 +202,87 @@ async function streamUpstream(res, upstream, cand) {
   return true
 }
 
+// ── Herramientas tipadas (Fase 2): datos canónicos desde BD ─────────────────
+// El servidor consulta match_history / liga_standings / ofertas_celta y
+// inyecta el resultado como contexto. El LLM ya no inventa partidos, tablas
+// ni precios: responde desde estos datos (o dice que no los tiene).
+function sbBase() {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''
+  return url && key ? { url, key } : null
+}
+async function fetchSB(path) {
+  const sb = sbBase()
+  if (!sb) return null
+  try {
+    const r = await fetch(`${sb.url}/rest/v1/${path}`, { headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` } })
+    if (!r.ok) return null
+    return await r.json().catch(() => null)
+  } catch { return null }
+}
+function seasonActual(d = new Date()) {
+  const y = d.getUTCFullYear()
+  const start = d.getUTCMonth() >= 7 ? y : y - 1
+  return `${start}-${String(start + 1).slice(-2)}`
+}
+const fmtMatch = (m) =>
+  `${m.date} · ${m.competition} · ${m.home ? 'Celta vs ' : ''}${m.opponent}${m.home ? '' : ' vs Celta'}${m.result ? ' (' + m.result + ')' : ''}${m.venue ? ' · ' + m.venue : ''}`
+
+async function buildToolContext(agentId) {
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    const lines = []
+    if (agentId === 'competicion' || agentId === 'plantilla') {
+      const [next, recent, table] = await Promise.all([
+        fetchSB(`match_history?select=date,competition,opponent,home,venue&result=is.null&date=gte.${today}&order=date.asc&limit=3`),
+        fetchSB(`match_history?select=date,competition,opponent,home,result&date=lte.${today}&order=date.desc&limit=5`),
+        fetchSB(`liga_standings?select=pos,team,points,played,zone&season=eq.${seasonActual()}&order=pos.asc&limit=20`),
+      ])
+      const nextRows = Array.isArray(next) ? next : []
+      const recentRows = (Array.isArray(recent) ? recent : []).filter((m) => m.result)
+      if (nextRows.length) lines.push('Próximos partidos del Celta:', ...nextRows.map((m) => `- ${fmtMatch(m)}`))
+      if (recentRows.length) lines.push('Últimos resultados:', ...recentRows.slice(0, 3).map((m) => `- ${fmtMatch(m)}`))
+      if (Array.isArray(table) && table.length) {
+        const celta = table.find((t) => t.team === 'RC Celta')
+        const leader = table[0]
+        if (celta) lines.push(`Clasificación ${seasonActual()}: Celta ${celta.pos}º con ${celta.points} pts en ${celta.played} partidos. Líder: ${leader.team} (${leader.points} pts).`)
+      }
+    }
+    if (agentId === 'servicio') {
+      const ofertas = await fetchSB(`ofertas_celta?select=titulo,precio_texto,url&or=(vigente_hasta.is.null,vigente_hasta.gte.${today})&order=titulo.asc&limit=10`)
+      if (Array.isArray(ofertas) && ofertas.length) {
+        lines.push('Ofertas/servicios vigentes verificados:', ...ofertas.map((o) => `- ${o.titulo}: ${o.precio_texto || ''} (${o.url || 'sin enlace'})`))
+      }
+    }
+    return lines.length
+      ? `DATOS CANÓNICOS (herramientas del servidor: úsalos tal cual, con sus fechas; no inventes otros datos de partidos, clasificación ni precios):\n${lines.join('\n')}`
+      : null
+  } catch {
+    return null
+  }
+}
+
+// Validación server-side de marcadores (solo respuesta no-stream; en stream el
+// cliente limpia al finalizar): cupones que no existen en promo_codes y
+// enlaces fuera de dominios oficiales se retiran antes de entregar el texto.
+async function validateMarkers(text) {
+  if (!text.includes('[CUPON:') && !text.includes('[OFERTA:') && !text.includes('[ENLACE:')) return text
+  let codes = new Set()
+  if (text.includes('[CUPON:')) {
+    const rows = await fetchSB('promo_codes?select=code&active=eq.true&limit=100')
+    if (Array.isArray(rows)) codes = new Set(rows.map((r) => String(r.code).toUpperCase()))
+  }
+  const domainOk = (u) => {
+    try {
+      const h = new URL(u.trim()).hostname
+      return /(^|\.)rccelta\.es$/.test(h) || /(^|\.)bstadium\.es$/.test(h)
+    } catch { return false }
+  }
+  return text
+    .replace(/\[CUPON:\s*([A-Za-z0-9_-]+)\]/gi, (m, c) => (codes.has(String(c).toUpperCase()) ? m : ''))
+    .replace(/\[(OFERTA|ENLACE):\s*([^\]]+)\]\(([^)]+)\)/gi, (m, _t, _txt, u) => (domainOk(u) ? m : ''))
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' })
 
@@ -222,16 +303,17 @@ export default async function handler(req, res) {
   const messages = sanitizeMessages(body.messages)
   if (!messages) return res.status(413).json({ error: 'messages invalid or too large' })
 
-  // Subagente (servidor): el addendum lo inyecta el servidor, no el cliente.
-  // Empresa exige sesión verificada (+ rol si la columna existe).
+  // Contexto canónico (herramientas) + subagente (servidor): el addendum lo
+  // inyecta el servidor, no el cliente. Empresa exige sesión verificada.
   const agent = typeof body.agentId === 'string' ? agentById(body.agentId) : null
+  const toolCtx = agent ? await buildToolContext(agent.id) : null
+  const inserts = []
+  if (toolCtx) inserts.push({ role: 'system', content: toolCtx })
   if (agent) {
     const allowed = agent.audience !== 'empresa' || (await verifyEmpresa(body.accessToken))
-    if (allowed) {
-      const at = messages.length - 1 // antes del último mensaje del usuario
-      messages.splice(Math.max(at, 0), 0, { role: 'system', content: agent.addendum })
-    }
+    if (allowed) inserts.push({ role: 'system', content: agent.addendum })
   }
+  if (inserts.length) messages.splice(Math.max(messages.length - 1, 0), 0, ...inserts)
 
   const temperature = clamp(body.temperature, 0, 1, 0.3)
   const maxTokens = Math.round(clamp(body.maxTokens, 64, 4096, 1200))
@@ -263,7 +345,7 @@ export default async function handler(req, res) {
         continue
       }
       markOk(cand)
-      return res.status(200).json({ text, model: cand.model, provider: cand.provider })
+      return res.status(200).json({ text: await validateMarkers(text), model: cand.model, provider: cand.provider })
     } catch (e) {
       lastError = e?.name === 'AbortError' ? `Timeout (${cand.provider}/${cand.model})` : String(e?.message || e)
       markFail(cand, 502)
