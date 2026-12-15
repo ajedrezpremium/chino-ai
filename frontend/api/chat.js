@@ -1,7 +1,7 @@
 // Chiño AI — endpoint servidor de chat (Vercel Function).
 // Claves SOLO en servidor: GROQ_API_KEY y OPENROUTER_API_KEY (nunca VITE_*).
 // Cadena unificada con salud por candidato: el mejor disponible en cada
-// momento (Groq rápido primero; OpenRouter como red amplia de respaldo).
+// momento (gpt-4o-mini primero si hay créditos; Groq rápido; OpenRouter free de respaldo).
 // Al que falla (429/402/5xx/vacío) se le penaliza 30-600s por instancia.
 // Subagentes: el prompt del especialista vive aquí en servidor (src/agents.js);
 // los de empresa exigen sesión Supabase verificada (+ rol si la columna existe).
@@ -36,9 +36,10 @@ const CANDIDATES = []
   const add = (provider, model, url, key) => {
     if (model && key) CANDIDATES.push({ provider, model, url, key, idx: idx++, fails: 0, cooldownUntil: 0 })
   }
-  if (!OR_CHAIN.length) { // CHAT_MODELS vacío = modo auto (Groq + OpenRouter)
+  if (!OR_CHAIN.length) { // CHAT_MODELS vacío = modo auto: gpt-4o-mini primero si hay créditos (402 rápido si no), luego Groq, luego resto de OpenRouter
+    add('openrouter', 'openai/gpt-4o-mini', OR_URL, process.env.OPENROUTER_API_KEY || '')
     for (const m of GROQ_MODELS) add('groq', m, GROQ_URL, process.env.GROQ_API_KEY || '')
-    for (const m of OR_DEFAULT) add('openrouter', m, OR_URL, process.env.OPENROUTER_API_KEY || '')
+    for (const m of OR_DEFAULT.slice(1)) add('openrouter', m, OR_URL, process.env.OPENROUTER_API_KEY || '')
   } else {
     for (const m of OR_CHAIN) add('openrouter', m, OR_URL, process.env.OPENROUTER_API_KEY || '')
   }
