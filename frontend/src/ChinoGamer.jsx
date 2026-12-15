@@ -85,8 +85,6 @@ export default function ChinoGamer({ supabase, speak, user }) {
   }, [])
 
   const generateDailyTrivia = async () => {
-    const key = import.meta.env.VITE_OPENROUTER_API_KEY || import.meta.env.VITE_OPENAI_API_KEY
-    if (!key) return
     const lang = i18n.language?.startsWith('gl') ? 'galego' : i18n.language?.startsWith('en') ? 'English' : 'Spanish'
     try {
       const { text: content } = await chatComplete([

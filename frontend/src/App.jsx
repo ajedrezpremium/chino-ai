@@ -7,7 +7,7 @@ import ErrorBoundary from './ErrorBoundary'
 import { GaliciaFlag, SpainFlag, UKFlag } from './i18n/LanguageSwitcher'
 import { SYSTEM_PROMPT } from './chino-knowledge'
 import { LIGA_AGENT_SNAPSHOT } from './liga-data'
-import { chatComplete } from './ai-models'
+import { chatComplete, stripThink } from './ai-models'
 import PitchXI from './PitchXI'
 import { routeAgent } from './agents'
 import LiveResultsBanner from './LiveResultsBanner'
@@ -30,8 +30,7 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 )
 
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY || ''
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || ''
+// Sin claves LLM en el cliente: todo pasa por /api/chat y /api/embeddings (servidor)
 
 export default function App() {
   const { t, i18n } = useTranslation()
@@ -120,29 +119,41 @@ export default function App() {
   }
 
   const getEmbedding = async (text) => {
+    // Endpoint servidor /api/embeddings (clave solo en Vercel). Si falla, null:
+    // el RAG por palabras clave sigue funcionando sin la vía vectorial.
     try {
-      const key = OPENROUTER_API_KEY || OPENAI_API_KEY
-      if (!key) return null
-      const res = await fetch('https://openrouter.ai/api/v1/embeddings', {
+      const res = await fetch('/api/embeddings', {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'text-embedding-3-small', input: text })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
       })
       if (!res.ok) return null
-      const data = await res.json()
-      return data.data?.[0]?.embedding || null
+      const data = await res.json().catch(() => null)
+      return data?.embedding || null
     } catch { return null }
   }
 
   const fetchRelevantFacts = async (userText) => {
     // Triple fusión en paralelo: vectorial (sinónimos) + full-text (termos exactos)
-    // + categoría (contexto). Ningunha vía pode deixar fóra ás outras.
+    // + categoría (contexto). Devuelve textos (con fuente si existe) y fuentes para la UI.
     const seen = new Set()
     const merged = []
+    const seenSrc = new Set()
+    const sources = []
     const pushFacts = (arr) => {
       for (const f of arr || []) {
         const ft = typeof f === 'string' ? f : f.fact_text
-        if (ft && !seen.has(ft)) { seen.add(ft); merged.push(ft) }
+        if (!ft || seen.has(ft)) continue
+        seen.add(ft)
+        const entry = { text: ft, sourceName: f?.source_name || null, sourceUrl: f?.source_url || null }
+        merged.push(entry)
+        if ((entry.sourceUrl || entry.sourceName) && sources.length < 3) {
+          const k = entry.sourceUrl || entry.sourceName
+          if (!seenSrc.has(k)) {
+            seenSrc.add(k)
+            sources.push({ name: entry.sourceName || 'Fuente', url: entry.sourceUrl || null })
+          }
+        }
       }
     }
     const vectorJob = (async () => {
@@ -180,7 +191,7 @@ export default function App() {
 
     const keywordJob = (async () => {
       try {
-        let query = supabase.from('knowledge_facts').select('fact_text').eq('verified', true)
+        let query = supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true)
         if (cats.length) query = query.in('category', cats)
         if (searchTerm) query = query.textSearch('fact_text', searchTerm, { type: 'websearch' })
         const { data } = await query.limit(25)
@@ -189,7 +200,7 @@ export default function App() {
       // Feitos da categoría detectada: alta sinal, sempre se inclúen
       if (cats.length) {
         try {
-          const { data: fb } = await supabase.from('knowledge_facts').select('fact_text').eq('verified', true).in('category', cats).limit(25)
+          const { data: fb } = await supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true).in('category', cats).limit(25)
           pushFacts(fb)
         } catch {}
       }
@@ -198,12 +209,15 @@ export default function App() {
     await Promise.all([vectorJob, keywordJob])
 
     if (merged.length === 0) {
-      const { data: anyFacts } = await supabase.from('knowledge_facts').select('fact_text').eq('verified', true).limit(20).catch(() => ({ data: [] }))
+      const { data: anyFacts } = await supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true).limit(20).catch(() => ({ data: [] }))
       pushFacts(anyFacts)
     }
-    return merged.slice(0, 60)
+    const sliced = merged.slice(0, 60)
+    return {
+      texts: sliced.map(e => e.sourceName ? `${e.text} (Fuente: ${e.sourceName}${e.sourceUrl ? ', ' + e.sourceUrl : ''})` : e.text),
+      sources,
+    }
   }
-
   const [agentGender, setAgentGender] = useState('male')
   const detectLang = (text) => {
     const lower = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -339,8 +353,6 @@ export default function App() {
   }
 
   const generateSummary = async (recentMessages) => {
-    const key = OPENROUTER_API_KEY || OPENAI_API_KEY
-    if (!key) return
     const text = recentMessages.map(m => `${m.role === 'user' ? 'Usuario' : 'Chiño'}: ${m.text}`).join('\n').slice(-3000)
     try {
       const { text: summary } = await chatComplete(
@@ -409,13 +421,15 @@ export default function App() {
     saveMessage('user', userText)
     setInput('')
     setIsLoading(true)
+    let streamIdx = null
 
     try {
-      const key = OPENROUTER_API_KEY || OPENAI_API_KEY
-      if (key) {
-        // Fetch entity-aware facts
-        const relevantFacts = await fetchRelevantFacts(userText)
-        const factsStr = relevantFacts.length > 0 ? relevantFacts.join('\n') : await fetchRelevantFacts('') // fallback to any facts
+      {
+        // Fetch entity-aware facts (con fuentes para prompt y UI)
+        let facts = await fetchRelevantFacts(userText)
+        if (facts.texts.length === 0) facts = await fetchRelevantFacts('') // fallback to any facts
+        const factsStr = facts.texts.join('\n')
+        const factSources = facts.sources.filter(s => s.url)
         // Always include core anti-hallucination facts
         const CORE_TRUTHS = [
           'O Celta NUNCA gañou a Copa do Rei. Subcampión en 1948, 1994 e 2001.',
@@ -466,8 +480,16 @@ export default function App() {
         ]
 
         let raw = t('chat.fallback')
+        // Streaming: burbuja provisional que se rellena token a token
+        let streamRaw = ''
+        setMessages(prev => { streamIdx = prev.length; return [...prev, { role: 'agent', text: '', agentId: routedAgent.id, agentName: routedAgent.name, streaming: true }] })
+        const pushStream = (delta) => {
+          streamRaw += delta
+          const shown = stripThink(streamRaw)
+          setMessages(prev => prev.map((m, i) => (i === streamIdx ? { ...m, text: shown } : m)))
+        }
         try {
-          const { text } = await chatComplete(apiMessages, { temperature: 0.3, maxTokens: 1200, tag: 'chat' })
+          const { text } = await chatComplete(apiMessages, { temperature: 0.3, maxTokens: 1200, tag: 'chat', onDelta: pushStream })
           raw = text || t('chat.fallback')
         } catch (e) {
           console.error('Chiño AI API error:', e?.message)
@@ -484,7 +506,9 @@ export default function App() {
         if (hasCupon) hasCupon.forEach(m => { const c = m.match(/\[CUPON:\s*([A-Z0-9_-]+)\]/i); if (c?.[1]) coupons.push(c[1].toUpperCase()) })
         const aiText = raw.replace(/\[OFERTA:[^\]]+\]\([^)]+\)/g, '').replace(/\[ENLACE:[^\]]+\]\([^)]+\)/g, '').replace(/\[CUPON:\s*[A-Z0-9_-]+\]/gi, '').replace('[PITCHXI]', '').trim()
         const hasCommercial = actions.length > 0 || coupons.length > 0
-        setMessages(prev => [...prev, { role: 'agent', text: aiText, showPitch, agentId: routedAgent.id, agentName: routedAgent.name, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }])
+        const finalMsg = { role: 'agent', text: aiText, showPitch, agentId: routedAgent.id, agentName: routedAgent.name, sources: factSources.length ? factSources : undefined, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }
+        if (streamIdx !== null) setMessages(prev => prev.map((m, i) => (i === streamIdx ? finalMsg : m)))
+        else setMessages(prev => [...prev, finalMsg])
         saveMessage('agent', aiText, hasCommercial)
         // TTS automático solo en respuestas cortas (saludos/datos sueltos);
         // las largas se escuchan con el botón, no se leen enteras por sorpresa
@@ -503,10 +527,9 @@ export default function App() {
             .concat([{ role: 'user', text: userText }, { role: 'agent', text: aiText }])
           generateSummary(recentConversation).then(s => { if (s) storeSummary(s) })
         }
-      } else {
-        setMessages(prev => [...prev, { role: 'agent', text: t('chat.no_key') }])
       }
     } catch {
+      if (streamIdx !== null) setMessages(prev => prev.filter((_, i) => i !== streamIdx))
       setMessages(prev => [...prev, { role: 'agent', text: t('chat.error') }])
     } finally {
       setIsLoading(false)
@@ -728,6 +751,14 @@ export default function App() {
                         <p className="text-[9px] font-bold text-blue-300/80 mb-1 uppercase tracking-wider">⚽ {msg.agentName}</p>
                       )}
                       <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                      {msg.role === 'agent' && msg.sources?.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1 mt-2">
+                          <span className="text-[9px] text-slate-500">{t('chat.sources', 'Fuentes')}:</span>
+                          {msg.sources.map((s, i) => (
+                            <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" className="text-[9px] text-blue-300 bg-slate-900/60 border border-slate-700 rounded-full px-2 py-0.5 hover:border-blue-500 transition-colors">📄 {s.name}</a>
+                          ))}
+                        </div>
+                      )}
                       {msg.role === 'agent' && msg.showPitch && <PitchXI />}
                       {msg.role === 'agent' && msg.actions?.length > 0 && (
                         <div className="flex flex-wrap gap-2 mt-2">
