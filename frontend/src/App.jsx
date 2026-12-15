@@ -471,7 +471,7 @@ export default function App() {
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'system', content: `Hechos verificados:\n${finalFactsStr}` },
           { role: 'system', content: LIGA_AGENT_SNAPSHOT },
-          { role: 'system', content: routedAgent.addendum },
+          // El addendum del subagente lo inyecta el SERVIDOR según agentId (empresa exige sesión verificada)
           ...(correctionsStr ? [{ role: 'system', content: `Correcciones recientes de usuarios (aprende de ellas):\n${correctionsStr}` }] : []),
           ...(memoryStr ? [{ role: 'system', content: memoryStr }] : []),
           { role: 'system', content: `🚨 IDIOMA: ${detectLang(userText) === 'gl' ? 'O usuario escribiu en GALEGO. RESPONDE SÓ EN GALEGO. 0 palabras en español ou inglés. REVISA a túa resposta e elimina calquera palabra noutro idioma.' : detectLang(userText) === 'en' ? 'The user wrote in ENGLISH. Respond ONLY in English. 0 words in Spanish or Galician. CHECK your response and remove any non-English words.' : 'El usuario escribió en ESPAÑOL. RESPONDE SÓ EN ESPAÑOL. 0 palabras en gallego o inglés. REVISA tu respuesta y elimina cualquier palabra en otro idioma.'}` },
@@ -488,8 +488,9 @@ export default function App() {
           const shown = stripThink(streamRaw)
           setMessages(prev => prev.map((m, i) => (i === streamIdx ? { ...m, text: shown } : m)))
         }
+        const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: {} }))
         try {
-          const { text } = await chatComplete(apiMessages, { temperature: 0.3, maxTokens: 1200, tag: 'chat', onDelta: pushStream })
+          const { text } = await chatComplete(apiMessages, { temperature: 0.3, maxTokens: 1200, tag: 'chat', onDelta: pushStream, agentId: routedAgent.id, accessToken: sessionData?.session?.access_token || null })
           raw = text || t('chat.fallback')
         } catch (e) {
           console.error('Chiño AI API error:', e?.message)

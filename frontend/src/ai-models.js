@@ -50,11 +50,11 @@ function endpointFor(model) {
 }
 
 // ── Primario: backend propio ────────────────────────────────────────────────
-async function backendChat(messages, { temperature, maxTokens, stream, onDelta }) {
+async function backendChat(messages, { temperature, maxTokens, stream, onDelta, agentId, accessToken }) {
   const res = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, temperature, maxTokens, stream: !!stream }),
+    body: JSON.stringify({ messages, temperature, maxTokens, stream: !!stream, agentId: agentId || null, accessToken: accessToken || null }),
   })
   const ct = res.headers.get('content-type') || ''
   if (!res.ok) throw new Error(`backend /api/chat ${res.status}`)
@@ -138,10 +138,10 @@ async function legacyChat(messages, { temperature = 0.3, maxTokens = 1200, tag =
   throw lastError || new Error('No model available')
 }
 
-export async function chatComplete(messages, { temperature = 0.3, maxTokens = 1200, tag = 'chat', onDelta } = {}) {
+export async function chatComplete(messages, { temperature = 0.3, maxTokens = 1200, tag = 'chat', onDelta, agentId, accessToken } = {}) {
   // 1) Backend propio (producción). Con onDelta => streaming token a token.
   try {
-    return await backendChat(messages, { temperature, maxTokens, stream: !!onDelta, onDelta })
+    return await backendChat(messages, { temperature, maxTokens, stream: !!onDelta, onDelta, agentId, accessToken })
   } catch (backendErr) {
     console.warn(`[chiño:${tag}] backend no disponible (${backendErr?.message}); fallback legacy`)
   }
