@@ -130,6 +130,9 @@ Si algún punto P0 falla el lunes 17:00: **se recorta la demo**, se da la versi�
 - **`supabase-fix-facts-demo.sql`** creado (idempotente): corrige Mouriño, invalida los embeddings de las filas tocadas e inserta los hechos que faltan.
 - **Retest imitando la app** (con las verdades CRAVE en el system): 4/5 ok (antes 1/5). Mostovoi responde "Non" pero sin "1996" (el keyword del eval es estricto).
 - `npm run build` de `frontend/` compila sin errores.
+- **Deploy a producción** (Vercel, 19-dic) con el prompt corregido y **eval de producción: 14/17 (82%)** (antes 7/17). Fallos: Q10 y Q16 por `HTTP 402` de `gpt-4o-mini` (sin créditos OpenRouter) y Q13 (descensos 2025-26 sin dato en la BD). Criterio P0 ≥14/17 cumplido.
+- Guion de demo blindado (`DEMO_22DIC.md`), eval de producción reproducible (`eval/run-eval-prod.mjs`) y capturas de respaldo en `demo_backup/`.
+- Verificado en la BD: cupones CHINO10, ABONO26 y TOURBALAIDOS activos; `ofertas_celta` con tour, museo, abonos, tienda, entradas y suplemento.
 
 ### Pendiente (requiere persona / Supabase)
 - [ ] Cargar créditos OpenRouter: el modelo preferente `gpt-4o-mini` no responde; está contestando Groq.

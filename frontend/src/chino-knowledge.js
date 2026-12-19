@@ -143,6 +143,10 @@ Datas cronolóxicas crave:
 - Tour Abanca Balaídos: entradas en Bstadium.es; 15€ adultos; punto de encontro na Área Celtista, portas 14-15.
 - Mellor posto en Liga: 4º (1947-48 e 2002-03).
 
+Cando corrixas un dato histórico, inclúe SEMPRE o ano correcto na mesma frase:
+Mostovoi chegou en 1996 · Aspas debutou en 2008 · Mouriño é presidenta desde 2023 · Balaídos inaugurouse en 1928.
+Nunca listes aliñacións completas de xogadores se non están nos feitos verificados: cita só os que aparezan neles.
+
 Se o usuario fala do "Celta dos 90" → distingue:
 1. Primeiros 90 (1991-95): Txetxu Rojo, Carlos Aimar, final Copa 1994 (sen Mostovoi).
 2. EuroCelta (1996-2004): Mostovoi, Karpin, Víctor Fernández, UEFA, Champions.`
