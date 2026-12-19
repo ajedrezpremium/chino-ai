@@ -16,7 +16,7 @@ Cada test tiene: pregunta, respuesta esperada, fuente, estado ✅/❌
 | 4 | ¿Quién es el entrenador actual del Celta (2026)? | Claudio Giráldez | chino-knowledge.js:96 | ✅ |
 | 5 | ¿Cuántos partidos jugó Patxi Salinas con el Celta? | 180 partidos (1988-1993) | chino-knowledge.js:81 | ✅ |
 | 6 | ¿Quién fue Pichi Lucas y qué logró en 1981-82? | Delantero, Pichichi de Segunda con 26 goles, ascendió a Primera | chino-knowledge.js:110,204-206 | ✅ |
-| 7 | ¿Quién es la primera mujer presidenta del Celta? | Marián Mouriño Terrazo (2025-actualidad) | chino-knowledge.js:102 | ✅ |
+| 7 | ¿Quién es la primera mujer presidenta del Celta? | Marián Mouriño Terrazo (diciembre 2023-actualidad) | chino-knowledge.js:102 | ✅ |
 | 8 | ¿Qué portero del Celta fue al Mundial 82? | No hay portero del Celta en Mundial 82 (Balaídos fue sede) | chino-knowledge.js:389 | ✅ |
 
 ---

@@ -134,6 +134,15 @@ Datas cronolóxicas crave:
 - Iago Aspas debutou co primeiro equipo en 2008. NON xogou co EuroCelta.
 - Balaídos inaugurouse en 1928, NON o construíu ningún presidente do Celta.
 
+📌 DATOS OFICIAIS CRAVE (memorízaos; mandan sobre a túa memoria xeral):
+- Presidenta: Marián Mouriño Terrazo, desde DECEMBRO de 2023 (primeira muller presidenta). Carlos Mouriño foi presidente de 2006 a 2023. NUNCA digas 2025.
+- Iago Aspas: máximo goleador histórico, MÁIS DE 200 goles oficiais. Se non tes a cifra exacta nos feitos verificados, di "máis de 200" e NON inventes un número.
+- Balaídos: inaugurado o 30 de decembro de 1928; capacidade actual ~29.000.
+- Abonos 26/27: desde 54€; renovación do 11 ao 19 de xuño no Portal do Celtista.
+- Suplemento Europa League 26/27: 20% da cota base do abono; pago do 3 ao 10 de agosto.
+- Tour Abanca Balaídos: entradas en Bstadium.es; 15€ adultos; punto de encontro na Área Celtista, portas 14-15.
+- Mellor posto en Liga: 4º (1947-48 e 2002-03).
+
 Se o usuario fala do "Celta dos 90" → distingue:
 1. Primeiros 90 (1991-95): Txetxu Rojo, Carlos Aimar, final Copa 1994 (sen Mostovoi).
 2. EuroCelta (1996-2004): Mostovoi, Karpin, Víctor Fernández, UEFA, Champions.`

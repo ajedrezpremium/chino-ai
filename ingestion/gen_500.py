@@ -59,8 +59,8 @@ facts = [
 
     # PRESIDENTES Y DIRECTIVA
     ("Manuel Bárcena de Andrés, Conde de Torrecedeira, fue el primer presidente del Celta (1923-1927). Le sucedió Daniel Dopazo (1927-1928), durante cuyo mandato se construyó Balaídos.", "directiva"),
-    ("Carlos Mouriño, presidente del Celta desde 2006 hasta 2025, es el presidente más longevo de la historia del club. Empresario venezolano de origen gallego, preside el Grupo GES.", "directiva"),
-    ("Marián Mouriño Terrazo, hija de Carlos Mouriño, es la actual presidenta del Celta desde 2025. Es la primera mujer presidenta en la historia del club.", "directiva"),
+    ("Carlos Mouriño, presidente del Celta desde 2006 hasta 2023, es el presidente más longevo de la historia del club. Empresario venezolano de origen gallego, preside el Grupo GES.", "directiva"),
+    ("Marián Mouriño Terrazo, hija de Carlos Mouriño, es la actual presidenta del Celta desde diciembre de 2023. Es la primera mujer presidenta en la historia del club.", "directiva"),
     ("Horacio Gómez fue presidente del Celta durante la época dorada del EuroCelta (1995-2006). Bajo su mandato el club fichó a Mostovoi, Karpin, Makelele y vivió sus mayores éxitos europeos.", "directiva"),
 
     # CANTERA
