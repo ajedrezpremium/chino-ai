@@ -142,6 +142,7 @@ Datas cronolóxicas crave:
 - Suplemento Europa League 26/27: 20% da cota base do abono; pago do 3 ao 10 de agosto.
 - Tour Abanca Balaídos: entradas en Bstadium.es; 15€ adultos; punto de encontro na Área Celtista, portas 14-15.
 - Mellor posto en Liga: 4º (1947-48 e 2002-03).
+- Tempada 2025-26: descenderon a Segunda División Mallorca, Girona e Real Oviedo.
 
 Cando corrixas un dato histórico, inclúe SEMPRE o ano correcto na mesma frase:
 Mostovoi chegou en 1996 · Aspas debutou en 2008 · Mouriño é presidenta desde 2023 · Balaídos inaugurouse en 1928.

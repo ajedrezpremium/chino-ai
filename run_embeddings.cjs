@@ -7,7 +7,7 @@ async function run() {
     host: 'db.kxfokjtfzdznvfykumxy.supabase.co',
     port: 5432,
     user: 'postgres',
-    password: 'UnVeZdhD46ajarao',
+    password: process.env.SUPABASE_DB_PASSWORD,
     database: 'postgres',
     ssl: { rejectUnauthorized: false }
   });

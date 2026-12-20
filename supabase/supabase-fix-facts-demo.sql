@@ -70,6 +70,16 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM knowledge_facts k WHERE k.fact_text = v.fact_text);
 
 -- ------------------------------------------------------------
+-- 2b) Descensos 2025-26 (Q13 del test de experto)
+-- ------------------------------------------------------------
+INSERT INTO knowledge_facts (fact_text, category, verified, created_at)
+SELECT v.fact_text, v.category, TRUE, NOW()
+FROM (VALUES
+  ('Na tempada 2025-26 descenderon a Segunda División: Mallorca, Girona e Real Oviedo. Fonte: LaLiga / Transfermarkt', 'liga')
+) AS v(fact_text, category)
+WHERE NOT EXISTS (SELECT 1 FROM knowledge_facts k WHERE k.fact_text = v.fact_text);
+
+-- ------------------------------------------------------------
 -- 3) Verificación (debe devolver 0 filas con datos erróneos)
 -- ------------------------------------------------------------
 -- SELECT fact_text FROM knowledge_facts

@@ -1,7 +1,7 @@
 // Chiño AI — endpoint servidor de chat (Vercel Function).
-// Claves SOLO en servidor: GROQ_API_KEY y OPENROUTER_API_KEY (nunca VITE_*).
+// Claves SOLO en servidor: GROQ_API_KEY, OPENROUTER_API_KEY y GEMINI_API_KEY (nunca VITE_*).
 // Cadena unificada con salud por candidato: el mejor disponible en cada
-// momento (gpt-4o-mini primero si hay créditos; Groq rápido; OpenRouter free de respaldo).
+// momento (gpt-4o-mini primero si hay créditos; Groq rápido; Gemini; OpenRouter free de respaldo).
 // Al que falla (429/402/5xx/vacío) se le penaliza 30-600s por instancia.
 // Subagentes: el prompt del especialista vive aquí en servidor (src/agents.js);
 // los de empresa exigen sesión Supabase verificada (+ rol si la columna existe).
@@ -10,7 +10,10 @@ import { agentById } from '../src/agents.js'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions'
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 const GROQ_MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
+  .split(',').map((s) => s.trim()).filter(Boolean)
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash')
   .split(',').map((s) => s.trim()).filter(Boolean)
 const OR_CHAIN = (process.env.CHAT_MODELS || '')
   .split(',').map((s) => s.trim()).filter(Boolean)
@@ -39,6 +42,7 @@ const CANDIDATES = []
   if (!OR_CHAIN.length) { // CHAT_MODELS vacío = modo auto: gpt-4o-mini primero si hay créditos (402 rápido si no), luego Groq, luego resto de OpenRouter
     add('openrouter', 'openai/gpt-4o-mini', OR_URL, process.env.OPENROUTER_API_KEY || '')
     for (const m of GROQ_MODELS) add('groq', m, GROQ_URL, process.env.GROQ_API_KEY || '')
+    for (const m of GEMINI_MODELS) add('gemini', m, GEMINI_URL, process.env.GEMINI_API_KEY || '')
     for (const m of OR_DEFAULT.slice(1)) add('openrouter', m, OR_URL, process.env.OPENROUTER_API_KEY || '')
   } else {
     for (const m of OR_CHAIN) add('openrouter', m, OR_URL, process.env.OPENROUTER_API_KEY || '')
