@@ -26,3 +26,28 @@ comment on column public.user_profiles.role is
 
 -- Verificar:
 -- select id, username, role from public.user_profiles order by role, username;
+
+-- ------------------------------------------------------------------
+-- SEGURIDAD: impedir que un usuario cambie su propio rol desde el
+-- cliente (la política RLS "Perfil propio" permite UPDATE de su fila,
+-- incluida la columna role → escalada a admin).
+-- Permite cambios desde el SQL Editor (auth.uid() nulo) y service_role.
+-- ------------------------------------------------------------------
+create or replace function public.prevent_role_change() returns trigger
+language plpgsql security definer as $$
+begin
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and coalesce(auth.jwt()->>'role', '') <> 'service_role' then
+    new.role := old.role;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_prevent_role_change on public.user_profiles;
+create trigger trg_prevent_role_change
+  before update on public.user_profiles
+  for each row execute function public.prevent_role_change();
+
+-- Verificar (con sesión de usuario normal, el rol no debe cambiar):
+-- update public.user_profiles set role = 'admin' where id = auth.uid();
