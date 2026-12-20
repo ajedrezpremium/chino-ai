@@ -56,5 +56,5 @@ create trigger trg_prevent_role_change
 - [ ] Rotada la clave OpenRouter + actualizada en Vercel + redeploy
 - [ ] 2FA activo en GitHub/Vercel/Supabase
 - [ ] Límites de gasto puestos en OpenRouter/Groq/Google
-- [ ] Trigger anti-cambio de rol aplicado (o decidido posponer)
+- [x] Trigger anti-cambio de rol aplicado en Supabase (20-dic)
 - [ ] Cuenta admin de Business probada
