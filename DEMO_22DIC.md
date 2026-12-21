@@ -36,6 +36,18 @@
 2. Si la red falla → vídeo/capturas de `demo_backup/` (grabadas con antelación) + build local.
 3. Si Business pide login → usar la captura y explicar con el dossier.
 
+## 📓 Resultado del ensayo (21-dic)
+Probado en la app real con la cuenta admin:
+- ✅ **Chat**: Mostovoi ("No, llegó en 1996"), abono (54€ + junio + botón "Renovar abono 26/27" + **tarjeta del cupón ABONO26 con Reclamar** + fuentes), tour (Bstadium/15€/puertas 14-15), presidenta (diciembre 2023), goleador, Liga (Barça líder, Celta 16º).
+- ✅ **Gamer**: partida jugable con temporizador, opciones y +5 XP.
+- ✅ **Ranking, Secciones y Biz** (admin): métricas reales, CRM con CSV y los 3 cupones activos.
+- ⚠️ **Riesgos vistos**:
+  1. Los `**asteriscos**` de markdown se ven literales en el chat (queda algo feo).
+  2. Una respuesta (tour) mezcló gallego con español.
+  3. Tras cada deploy, el service worker puede servir chunks viejos (Biz dio 404): **limpiar caché o usar incógnito antes de la demo**.
+  4. No dar cifra exacta de goles de Aspas: el chat dice "más de 220", el Gamer 210+ y el Ranking 210.
+  5. El historial del chat admin tiene mensajes de prueba: **borrar historial** o usar cuenta limpia antes de la demo.
+
 ## ✅ Checklist 10 minutos antes (10:20)
 - [ ] Abrir la app y calentar el chat con 1 pregunta segura.
 - [ ] Pestañas abiertas: Chat · Gamer · Rankings · Biz.
