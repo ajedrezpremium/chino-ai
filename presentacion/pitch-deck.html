@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Chiño AI · Chess AI Agency</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Inter, 'Segoe UI', Arial, sans-serif; background: #0f172a; }
+  .slide {
+    width: 1280px; height: 720px; page-break-after: always; overflow: hidden;
+    background: linear-gradient(135deg, #0b1222 0%, #0f172a 45%, #101d38 100%);
+    color: #e2e8f0; padding: 54px 76px; position: relative; display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .brand { display: flex; justify-content: space-between; align-items: center; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #64748b; }
+  .brand b { color: #7dd3fc; font-weight: 800; }
+  .foot { position: absolute; bottom: 26px; left: 76px; right: 76px; display: flex; justify-content: space-between; font-size: 13px; color: #475569; }
+  h1 { font-size: 64px; font-weight: 900; line-height: 1.05; letter-spacing: -1.5px; }
+  h2 { font-size: 44px; font-weight: 900; line-height: 1.1; letter-spacing: -1px; margin-bottom: 26px; }
+  h3 { font-size: 24px; font-weight: 800; color: #7dd3fc; margin-bottom: 10px; }
+  p.lead { font-size: 24px; color: #94a3b8; line-height: 1.45; }
+  .blue { color: #38bdf8; } .amber { color: #fbbf24; } .pink { color: #f472b6; } .green { color: #34d399; }
+  .bar { width: 88px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #38bdf8, #fbbf24); margin: 26px 0; }
+  .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .grid { display: grid; gap: 20px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: rgba(30, 41, 59, .72); border: 1px solid rgba(56, 189, 248, .22); border-radius: 18px; padding: 24px 26px; }
+  .card .ico { font-size: 30px; margin-bottom: 10px; }
+  .card h4 { font-size: 21px; font-weight: 800; margin-bottom: 8px; color: #f1f5f9; }
+  .card p { font-size: 16.5px; color: #94a3b8; line-height: 1.45; }
+  .kpi { font-size: 52px; font-weight: 900; letter-spacing: -1px; }
+  .kpi small { display: block; font-size: 15px; font-weight: 600; color: #64748b; letter-spacing: 0; margin-top: 4px; }
+  ul.clean { list-style: none; }
+  ul.clean li { font-size: 20px; color: #cbd5e1; padding: 12px 0 12px 34px; position: relative; border-bottom: 1px solid rgba(148, 163, 184, .12); line-height: 1.35; }
+  ul.clean li::before { content: "✓"; position: absolute; left: 0; color: #38bdf8; font-weight: 900; }
+  .quote { font-size: 26px; font-style: italic; color: #e2e8f0; border-left: 5px solid #fbbf24; padding-left: 20px; margin-top: 26px; line-height: 1.4; }
+  .pill { display: inline-block; font-size: 14px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; background: rgba(56, 189, 248, .14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .35); margin-right: 8px; }
+  .pill.amber { background: rgba(251, 191, 36, .13); color: #fbbf24; border-color: rgba(251, 191, 36, .35); }
+  .cover { justify-content: center; }
+  .cover .logo { width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #38bdf8); display: flex; align-items: center; justify-content: center; font-size: 46px; margin-bottom: 26px; box-shadow: 0 0 60px rgba(56, 189, 248, .45); }
+  .cover h1 { font-size: 92px; }
+  .cover .sub { font-size: 30px; color: #38bdf8; font-weight: 700; margin-top: 10px; }
+  .cover .line { font-size: 21px; color: #94a3b8; margin-top: 22px; max-width: 760px; line-height: 1.5; }
+  .big-number { display: flex; gap: 46px; margin: 8px 0 22px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 12px 8px; font-size: 17.5px; color: #cbd5e1; border-bottom: 1px solid rgba(148, 163, 184, .14); }
+  td:last-child { text-align: right; color: #f1f5f9; font-weight: 700; }
+  .center { align-items: center; text-align: center; }
+  .center .bar { margin-left: auto; margin-right: auto; }
+</style>
+</head>
+<body>
+
+<!-- 1 · PORTADA -->
+<div class="slide cover">
+  <div class="brand"><span><b>CHESS AI AGENCY</b> · 22 DIC 2026</span><span>Vigo · Galicia</span></div>
+  <div class="content">
+    <div class="logo">⚽</div>
+    <h1>CHIÑO <span class="blue">AI</span></h1>
+    <div class="sub">O teu colega celeste</div>
+    <p class="line">El primer agente de inteligencia artificial oficial de un club de fútbol.
+    Experto en el RC Celta, trilingüe, con datos verificados y visión de negocio 360 para la dirección.</p>
+  </div>
+  <div class="foot"><span>chinoaiagent.vercel.app</span><span>Hecho en Vigo · Para o mundo celeste</span></div>
+</div>
+
+<!-- 2 · PROBLEMA -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>02</span></div>
+  <div class="content">
+    <h2>El problema: <span class="amber">la afición no duerme</span>, el club sí</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">⏰</div><h4>Atención limitada</h4><p>Miles de consultas sobre abonos, entradas, tour o historia se atienden solo en horario de oficina y en un solo idioma.</p></div>
+      <div class="card"><div class="ico">📊</div><h4>Datos sin acción</h4><p>El club tiene datos repartidos en sistemas, pero la dirección no tiene una foto de negocio accionable en un minuto.</p></div>
+      <div class="card"><div class="ico">💸</div><h4>Conversaciones perdidas</h4><p>Cada pregunta sin respuesta es una oportunidad comercial que se va: renovación, tour, tienda, Europa League.</p></div>
+    </div>
+    <div class="quote">"¿Cuántos abonados no renuevan porque nadie les respondió a tiempo?"</div>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>02 / 13</span></div>
+</div>
+
+<!-- 3 · SOLUCIÓN -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>03</span></div>
+  <div class="content">
+    <h2>La solución: un <span class="blue">empleado digital</span> que lo sabe todo del Celta</h2>
+    <p class="lead">Chiño AI atiende 24/7 como operativo, administrativo y comercial del club. En gallego, español e inglés.</p>
+    <div class="bar"></div>
+    <div class="grid g3">
+      <div class="card"><div class="ico">🎓</div><h4>Experto verificado</h4><p>Responde solo con hechos del club y cita la fuente. Si no lo sabe, lo dice.</p></div>
+      <div class="card"><div class="ico">🎮</div><h4>Experiencia que engancha</h4><p>Trivial, rankings, rachas y XP: el aficionado vuelve cada día.</p></div>
+      <div class="card"><div class="ico">📈</div><h4>Negocio medible</h4><p>Cada oferta, clic y cupón queda registrado. La dirección ve el embudo real.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>03 / 13</span></div>
+</div>
+
+<!-- 4 · VERDAD -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>04</span></div>
+  <div class="content">
+    <h2>Primero la verdad: <span class="green">cero invenciones</span></h2>
+    <div class="big-number">
+      <div><div class="kpi blue">1.346<small>hechos verificados en base de datos</small></div></div>
+      <div><div class="kpi amber">14/17<small>test automático de experto</small></div></div>
+      <div><div class="kpi green">3<small>idiomas: GL · ES · EN</small></div></div>
+    </div>
+    <ul class="clean">
+      <li>Recuperación de hechos (RAG) con fuentes citadas en cada dato histórico.</li>
+      <li>Si falta el dato: "No tengo esa información verificada" y ofrece el canal oficial.</li>
+      <li>Subagentes especialistas: historia, competición, plantilla, servicios, comercial.</li>
+      <li>Test automático de 17 preguntas que se puede repetir antes de cada entrega.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>04 / 13</span></div>
+</div>
+
+<!-- 5 · PRODUCTO -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>05</span></div>
+  <div class="content">
+    <h2>Producto en vivo <span class="blue">hoy</span></h2>
+    <div class="grid g2">
+      <div class="card"><h4>💬 Chat trilingüe con voz</h4><p>Responde por texto y habla con voz masculina (Chiño) o femenina (Chiña). Cambio de idioma GL/ES/EN al instante.</p></div>
+      <div class="card"><h4>🎟️ Abonos y entradas</h4><p>Precios 54€–773€, ventana de renovación, suplemento de Europa League y cupones reclamables en el chat.</p></div>
+      <div class="card"><h4>🏟️ Tour Abanca Balaídos</h4><p>Entradas en Bstadium, 15€ adultos, punto de encuentro puertas 14-15, y museo del club.</p></div>
+      <div class="card"><h4>⚽ Actualidad del Celta</h4><p>Clasificación al día vía subagente de competición, plantilla, historia y EuroCelta.</p></div>
+    </div>
+    <p class="lead" style="margin-top:24px">Ya desplegado en producción: <span class="blue">chinoaiagent.vercel.app</span></p>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>05 / 13</span></div>
+</div>
+
+<!-- 6 · FIDELIZACIÓN -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>06</span></div>
+  <div class="content">
+    <h2>Que vuelva cada día, no una vez al mes</h2>
+    <div class="grid g3">
+      <div class="card"><div class="ico">🏆</div><h4>Chiño Gamer</h4><p>Trivial del Celta: 10 preguntas, 15 segundos, puntuación y rachas.</p></div>
+      <div class="card"><div class="ico">🥇</div><h4>Rankings</h4><p>Jugadores, entrenadores y aficionados. Comunidad y competición sana.</p></div>
+      <div class="card"><div class="ico">🎓</div><h4>Academia y XP</h4><p>Niveles, insignias y progresión. Motivación a largo plazo.</p></div>
+    </div>
+    <div class="quote">"Un abonado que juega y pregunta cada semana renueva mucho más fácil."</div>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>06 / 13</span></div>
+</div>
+
+<!-- 7 · BUSINESS -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>07</span></div>
+  <div class="content">
+    <h2>Lo que ve la dirección: <span class="amber">CEO 360</span></h2>
+    <div class="grid g2">
+      <div class="card"><h4>🚦 Semáforo por área</h4><p>Afición, Comercial, Gamer y Calidad IA. Cada dato con fuente, fecha de corte y sin estimaciones.</p></div>
+      <div class="card"><h4>🔻 Embudo comercial</h4><p>Ofertas mostradas → clics → cupones reclamados. Conversión real de la conversación al negocio.</p></div>
+      <div class="card"><h4>🗣️ Temas más preguntados</h4><p>Una encuesta gratuita y permanente a la afición: qué pide, qué le duele, qué quiere comprar.</p></div>
+      <div class="card"><h4>👥 CRM segmentado</h4><p>Contactos con actividad, XP, cupones y riesgo de abandono. Export CSV para marketing.</p></div>
+    </div>
+    <p class="lead" style="margin-top:22px">Cupones activos con seguimiento: <span class="amber">CHINO10</span> · <span class="amber">ABONO26</span> · <span class="amber">TOURBALAIDOS</span></p>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>07 / 13</span></div>
+</div>
+
+<!-- 8 · EVIDENCIA -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>08</span></div>
+  <div class="content">
+    <h2>Evidencia, no promesas</h2>
+    <div class="grid g2">
+      <div class="card"><div class="kpi blue">LIVE<small>app en producción, no una maqueta</small></div></div>
+      <div class="card"><div class="kpi amber">14/17<small>test de experto superado hoy</small></div></div>
+      <div class="card"><div class="kpi green">1.346<small>hechos del club verificados</small></div></div>
+      <div class="card"><div class="kpi pink">0€<small>coste de infraestructura para el club</small></div></div>
+    </div>
+    <p class="lead" style="margin-top:24px">PWA instalable en móvil · voz · 3 idiomas · panel de dirección con roles.</p>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>08 / 13</span></div>
+</div>
+
+<!-- 9 · MONETIZACIÓN -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>09</span></div>
+  <div class="content">
+    <h2>Cada conversación puede <span class="green">generar ingresos</span></h2>
+    <table>
+      <tr><td>💬 Conversación → oferta contextual</td><td>Abono, tour, tienda, Europa League</td></tr>
+      <tr><td>🎟️ Cupón reclamable en el chat</td><td>+ tracking UTM por oferta</td></tr>
+      <tr><td>📊 Embudo y atribución</td><td>Qué oferta convierte y cuánto</td></tr>
+      <tr><td>🤝 Patrocinios</td><td>Métricas de impacto y retorno</td></tr>
+    </table>
+    <div class="quote">"No es un chatbot: es un canal de venta y de escucha, 24/7."</div>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>09 / 13</span></div>
+</div>
+
+<!-- 10 · COSTES -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>10</span></div>
+  <div class="content">
+    <h2>Coste: <span class="blue">céntimos</span> por conversación</h2>
+    <div class="big-number">
+      <div><div class="kpi blue">$0–20<small>al mes para los primeros 1.000 usuarios activos</small></div></div>
+      <div><div class="kpi green">↓<small>cadena con 3 proveedores LLM y fallback automático</small></div></div>
+    </div>
+    <ul class="clean">
+      <li>Modelos con fallback (OpenRouter · Groq · Gemini): si uno cae, otro responde.</li>
+      <li>Supabase + Vercel en capa gratuita para el arranque.</li>
+      <li>Escala por usuarios reales: el coste crece con el uso, no antes.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>10 / 13</span></div>
+</div>
+
+<!-- 11 · SEGURIDAD -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>11</span></div>
+  <div class="content">
+    <h2>Datos del club, <span class="amber">bajo control</span></h2>
+    <div class="grid g2">
+      <div class="card"><h4>🔐 Mínimo privilegio</h4><p>Roles por área; cada usuario ve solo lo suyo. La dirección tiene vista transversal.</p></div>
+      <div class="card"><h4>🛡️ Claves fuera del navegador</h4><p>Secretos solo en servidor, nunca en el bundle público.</p></div>
+      <div class="card"><h4>🗄️ Aislamiento por club</h4><p>Infraestructura separada por club; datos personales mínimos.</p></div>
+      <div class="card"><h4>🚫 Sin datos sensibles</h4><p>Sin información clínica ni de menores en el asistente.</p></div>
+    </div>
+    <p class="lead" style="margin-top:22px">Cabeceras de seguridad (CSP/HSTS), control de accesos y auditoría del repo.</p>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>11 / 13</span></div>
+</div>
+
+<!-- 12 · PILOTO -->
+<div class="slide">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>12</span></div>
+  <div class="content">
+    <h2>Piloto de 30 días · <span class="blue">empezar ya</span></h2>
+    <div class="grid g3">
+      <div class="card"><h4>1 · Nosotros hacemos</h4><p>Carga del conocimiento del club, botón en la web y el asistente en 3 idiomas.</p></div>
+      <div class="card"><h4>2 · Necesitamos</h4><p>Un responsable interno, datos publicables y 15 minutos a la semana.</p></div>
+      <div class="card"><h4>3 · Decides el día 30</h4><p>Con los mismos números en la mesa: renovar, ampliar o parar.</p></div>
+    </div>
+    <div class="quote">"Chiño AI está listo para debutar. Solo necesitamos tu sí para saltar al campo."</div>
+  </div>
+  <div class="foot"><span>Chiño AI · 22-dic-2026</span><span>12 / 13</span></div>
+</div>
+
+<!-- 13 · CIERRE -->
+<div class="slide cover center">
+  <div class="brand"><span><b>CHIÑO AI</b> · Chess AI Agency</span><span>13</span></div>
+  <div class="content">
+    <h1 style="font-size:76px">Grazas. <span class="blue">De la mano.</span></h1>
+    <div class="bar"></div>
+    <p class="lead" style="font-size:26px">CHIÑO AI · O teu colega celeste<br/>Chess AI Agency · Vigo · 22 de diciembre de 2026</p>
+    <p class="lead" style="margin-top:26px; font-size:21px">🔗 chinoaiagent.vercel.app &nbsp; · &nbsp; ✉️ contacto@chessagency.ai</p>
+  </div>
+  <div class="foot"><span>Feito en Vigo · Para o mundo celeste</span><span>13 / 13</span></div>
+</div>
+
+</body>
+</html>
