@@ -31,8 +31,7 @@ def db_conn():
     if url:
         return psycopg2.connect(url, connect_timeout=20)
     ref = os.environ.get("SUPABASE_PROJECT_REF", "kxfokjtfzdznvfykumxy")
-    # Nome legado no .env local (a clave real do proxecto Celta vive aí).
-    pw = grab_env("SUPABASE_DB_PASSWORD") or grab_env("CHESSAGENCY_SUPABASE_DB_PASSWORD")
+    pw = grab_env("SUPABASE_DB_PASSWORD")
     if not pw:
         raise SystemExit("Falta SUPABASE_DB_PASSWORD (o DATABASE_URL)")
     # A conexión directa db.<ref>.supabase.co é só IPv6 e falla nos runners de GitHub.
