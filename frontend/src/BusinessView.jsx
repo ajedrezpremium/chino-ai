@@ -170,6 +170,7 @@ export default function BusinessView({ supabase, onClose }) {
         <div>
           <h2 className="text-xl font-black text-white">{t('business.title')}</h2>
           <p className="text-xs text-blue-300">{t('business.subtitle')}</p>
+          <p className="text-[9px] text-slate-500 mt-0.5">Supabase · corte {new Date().toLocaleDateString()} · {crmRows.length} contactos · sen estimacións</p>
         </div>
         <button onClick={onClose} className="p-2 bg-slate-800 rounded-lg hover:bg-slate-700">
           <Eye size={16} className="text-slate-400" />
@@ -179,6 +180,7 @@ export default function BusinessView({ supabase, onClose }) {
       <div className="px-4 pt-3 flex gap-2">
         {[
           { id: 'metrics', label: `📈 ${t('business.tab_metrics')}` },
+          { id: 'ceo', label: `🏛️ ${t('business.tab_ceo', 'CEO 360')}` },
           { id: 'crm', label: `👥 ${t('business.tab_crm')}` },
           { id: 'coupons', label: `🎟️ ${t('business.tab_coupons')}` },
         ].map(tb => (
@@ -307,6 +309,58 @@ export default function BusinessView({ supabase, onClose }) {
         </div>
       </>)}
 
+      {bizTab === 'ceo' && (() => {
+        const now = Date.now()
+        const act7 = crmRows.filter(r => r.last && now - r.last < 7 * 86400000).length
+        const risk = crmRows.filter(r => !r.last || now - r.last > 30 * 86400000).length
+        const top = crmRows[0]
+        const agentMsgs = msgs.filter(m => m.role === 'agent').length
+        const withOffer = msgs.filter(m => m.role === 'agent' && m.has_action).length
+        const offerRate = agentMsgs ? Math.round((withOffer / agentMsgs) * 100) : 0
+        const areas = [
+          { name: 'Afición', value: `${act7} activos 7d`, ok: act7 > 0, icon: Users },
+          { name: 'Comercial', value: `${withOffer} ofertas · ${offerRate}%`, ok: withOffer > 0, icon: Ticket },
+          { name: 'Gamer', value: `${totalSessions ?? '…'} partidas`, ok: (totalSessions || 0) > 0, icon: Trophy },
+          { name: 'Calidad IA', value: `${totalCorrections} correcciones`, ok: totalCorrections < 10, icon: HeartHandshake },
+        ]
+        const dg = [
+          { q: '¿Cuántos aficionados activos esta semana?', a: `${act7} de ${crmRows.length} contactos` },
+          { q: '¿Quién es el contacto más valioso?', a: top ? `${top.name} · Nv ${top.level} · ${top.xp.toLocaleString()} XP` : 'Sin datos' },
+          { q: '¿Quién está en riesgo de abandono (>30 días)?', a: `${risk} contactos` },
+          { q: '¿Qué pide la afición?', a: stats.topics.slice(0, 3).map(([w, c]) => `${w} (${c})`).join(' · ') || 'Sin datos' },
+          { q: '¿Cuántos cupones se reclamaron?', a: String(claims.length) },
+          { q: '¿Qué ofertas se mostraron y cuánto convierten?', a: `${withOffer} mostradas · CTR ${stats.ctr}%` },
+        ]
+        return (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              {areas.map(a => (
+                <div key={a.name} className="bg-slate-800/80 border border-slate-700 rounded-xl p-3">
+                  <div className="flex items-center justify-between">
+                    <a.icon size={16} className="text-blue-400" />
+                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${a.ok ? 'bg-green-900/50 text-green-400' : 'bg-yellow-900/40 text-yellow-400'}`}>{a.ok ? '● OK' : '○ SIN DATOS'}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-1 font-bold uppercase tracking-wide">{a.name}</p>
+                  <p className="text-xs font-black text-white">{a.value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+              <h3 className="font-bold text-white text-sm mb-3">🧭 Preguntas del Director General</h3>
+              <div className="space-y-2">
+                {dg.map((x, i) => (
+                  <div key={i} className="bg-slate-900/50 rounded-lg px-3 py-2">
+                    <p className="text-[11px] text-slate-400">{x.q}</p>
+                    <p className="text-xs font-bold text-white">{x.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className="text-[9px] text-slate-500 text-center">Datos reales de Supabase · corte {new Date().toLocaleDateString()} · sin estimaciones</p>
+          </div>
+        )
+      })()}
+
       {bizTab === 'crm' && (
         <div className="space-y-3">
           <div className="relative">
@@ -341,6 +395,7 @@ export default function BusinessView({ supabase, onClose }) {
                   <p className="text-xs font-bold text-white truncate">{r.name}</p>
                   <p className="text-[9px] text-slate-500">Nv {r.level} · {r.xp.toLocaleString()} XP · {r.msgs} msg</p>
                 </div>
+                {(!r.last || Date.now() - r.last > 30 * 86400000) && <span className="text-[9px] text-red-400 flex-shrink-0">riesgo</span>}
                 {r.streak > 0 && <span className="text-[9px] text-orange-400 flex items-center gap-0.5 flex-shrink-0"><Flame size={9} />{r.streak}</span>}
                 {r.claims.length > 0 && <span className="text-[9px] text-yellow-400 flex-shrink-0">🎟️{r.claims.length}</span>}
               </button>
