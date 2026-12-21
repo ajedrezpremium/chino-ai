@@ -31,10 +31,14 @@ def db_conn():
     if url:
         return psycopg2.connect(url, connect_timeout=20)
     ref = os.environ.get("SUPABASE_PROJECT_REF", "kxfokjtfzdznvfykumxy")
+    # Nome legado no .env local (a clave real do proxecto Celta vive aí).
     pw = grab_env("SUPABASE_DB_PASSWORD") or grab_env("CHESSAGENCY_SUPABASE_DB_PASSWORD")
     if not pw:
         raise SystemExit("Falta SUPABASE_DB_PASSWORD (o DATABASE_URL)")
-    return psycopg2.connect(host=f"db.{ref}.supabase.co", port=5432, dbname="postgres", user="postgres", password=pw, connect_timeout=20)
+    # A conexión directa db.<ref>.supabase.co é só IPv6 e falla nos runners de GitHub.
+    # Por defecto úsase o pooler (IPv4), modo sesión (porto 5432).
+    host = os.environ.get("SUPABASE_POOLER_HOST", "aws-1-eu-west-2.pooler.supabase.com")
+    return psycopg2.connect(host=host, port=5432, dbname="postgres", user=f"postgres.{ref}", password=pw, connect_timeout=20)
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
 CELTA_ESPN_ID = "85"
