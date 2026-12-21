@@ -13,7 +13,7 @@
     color: #e2e8f0; padding: 54px 76px; position: relative; display: flex; flex-direction: column;
   }
   .slide:last-child { page-break-after: auto; }
-  .brand { display: flex; justify-content: space-between; align-items: center; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #64748b; }
+  .brand { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #64748b; }
   .brand b { color: #7dd3fc; font-weight: 800; }
   .foot { position: absolute; bottom: 26px; left: 76px; right: 76px; display: flex; justify-content: space-between; font-size: 13px; color: #475569; }
   h1 { font-size: 64px; font-weight: 900; line-height: 1.05; letter-spacing: -1.5px; }
@@ -53,6 +53,12 @@
   td:last-child { text-align: right; color: #f1f5f9; font-weight: 700; }
   .center { align-items: center; text-align: center; }
   .center .bar { margin-left: auto; margin-right: auto; }
+  .agency { display: inline-flex; align-items: center; gap: 14px; margin-top: 38px; padding: 12px 24px;
+    border: 1px solid rgba(56, 189, 248, .25); border-radius: 18px; background: rgba(30, 41, 59, .55); }
+  .agency-mark { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #2563eb);
+    display: flex; align-items: center; justify-content: center; font-size: 28px; color: #0b1222; font-weight: 900; flex-shrink: 0; }
+  .agency-name { font-size: 19px; font-weight: 900; letter-spacing: 3px; color: #f1f5f9; }
+  .agency-lema { font-size: 12px; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -260,8 +266,15 @@
   <div class="content">
     <h1 style="font-size:76px">Grazas. <span class="blue">De la mano.</span></h1>
     <div class="bar"></div>
-    <p class="lead" style="font-size:26px">CHIÑO AI · O teu colega celeste<br/>Chess AI Agency · Vigo · 22 de diciembre de 2026</p>
+    <p class="lead" style="font-size:26px">CHIÑO AI · O teu colega celeste<br/>Vigo · 22 de diciembre de 2026</p>
     <p class="lead" style="margin-top:26px; font-size:21px">🔗 chinoaiagent.vercel.app &nbsp; · &nbsp; ✉️ contacto@chessagency.ai</p>
+    <div class="agency">
+      <div class="agency-mark">♞</div>
+      <div style="text-align:left">
+        <div class="agency-name">CHESS AI AGENCY</div>
+        <div class="agency-lema">Inteligencia artificial para el deporte</div>
+      </div>
+    </div>
   </div>
   <div class="foot"><span>Feito en Vigo · Para o mundo celeste</span><span>13 / 13</span></div>
 </div>
