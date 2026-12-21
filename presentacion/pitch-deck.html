@@ -43,6 +43,10 @@
   .cover h1 { font-size: 92px; }
   .cover .sub { font-size: 30px; color: #38bdf8; font-weight: 700; margin-top: 10px; }
   .cover .line { font-size: 21px; color: #94a3b8; margin-top: 22px; max-width: 760px; line-height: 1.5; }
+  .cover-row { display: flex; align-items: center; gap: 44px; }
+  .cover-row > div { flex: 1; min-width: 0; }
+  .mascot { width: 390px; height: 390px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 5px solid rgba(56, 189, 248, .35); box-shadow: 0 0 100px rgba(56, 189, 248, .45); }
   .big-number { display: flex; gap: 46px; margin: 8px 0 22px; }
   table { width: 100%; border-collapse: collapse; }
   td { padding: 12px 8px; font-size: 17.5px; color: #cbd5e1; border-bottom: 1px solid rgba(148, 163, 184, .14); }
@@ -57,11 +61,16 @@
 <div class="slide cover">
   <div class="brand"><span><b>CHESS AI AGENCY</b> · 22 DIC 2026</span><span>Vigo · Galicia</span></div>
   <div class="content">
-    <div class="logo">⚽</div>
-    <h1>CHIÑO <span class="blue">AI</span></h1>
-    <div class="sub">O teu colega celeste</div>
-    <p class="line">El primer agente de inteligencia artificial oficial de un club de fútbol.
-    Experto en el RC Celta, trilingüe, con datos verificados y visión de negocio 360 para la dirección.</p>
+    <div class="cover-row">
+      <div>
+        <div class="logo">⚽</div>
+        <h1>CHIÑO <span class="blue">AI</span></h1>
+        <div class="sub">O teu colega celeste</div>
+        <p class="line">El primer agente de inteligencia artificial oficial de un club de fútbol.
+        Experto en el RC Celta, trilingüe, con datos verificados y visión de negocio 360 para la dirección.</p>
+      </div>
+      <img class="mascot" src="../frontend/public/chino-avatar.png" alt="Chiño AI" />
+    </div>
   </div>
   <div class="foot"><span>chinoaiagent.vercel.app</span><span>Hecho en Vigo · Para o mundo celeste</span></div>
 </div>
