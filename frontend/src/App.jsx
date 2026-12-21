@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History } from 'lucide-react'
+import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Briefcase, Trash2, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import ErrorBoundary from './ErrorBoundary'
@@ -28,6 +28,17 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL || '',
   import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 )
+
+// Render mínimo de markdown nas respostas: **negrita** e `código`.
+function renderRichText(text) {
+  if (!text) return null
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return parts.map((p, i) => {
+    if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>
+    if (p.startsWith('`') && p.endsWith('`')) return <code key={i} className="bg-slate-900/60 px-1 rounded text-blue-200">{p.slice(1, -1)}</code>
+    return <React.Fragment key={i}>{p}</React.Fragment>
+  })
+}
 
 // Sin claves LLM en el cliente: todo pasa por /api/chat y /api/embeddings (servidor)
 
@@ -408,6 +419,16 @@ export default function App() {
     setShareOpen(null)
   }
 
+  const clearConversation = async () => {
+    if (!window.confirm('¿Borrar toda la conversación?')) return
+    setMessages([])
+    setMessageCount(0)
+    setReactions({})
+    if (user?.id) {
+      try { await supabase.from('chat_history').delete().eq('user_id', user.id) } catch {}
+    }
+  }
+
   const handleCorrection = async (msgIdx) => {
     const original = messages[msgIdx]?.text
     if (!original || !correctionText.trim() || !user?.id) return
@@ -576,10 +597,16 @@ export default function App() {
           <div className={`w-10 h-10 rounded-full overflow-hidden shadow-lg flex-shrink-0 cursor-pointer ${agentGender === 'male' ? 'shadow-blue-500/50 bg-blue-600' : 'shadow-pink-500/50 bg-pink-600'}`} onClick={handleGoLanding} title={t('app.back_landing')}>
             <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} className="w-full h-full object-cover" />
           </div>
-          <div>
+          <div className="cursor-pointer" onClick={handleGoLanding} title={t('app.back_landing')}>
             <h1 className="font-bold text-lg leading-tight">{t('app.title')}</h1>
             <p className={`text-xs ${agentGender === 'male' ? 'text-blue-300' : 'text-pink-300'}`}>{agentGender === 'male' ? t('app.subtitle') : t('app.subtitle_female')}</p>
           </div>
+          <button
+            onClick={() => (empresaAccess ? setCurrentTab('biz') : setShowAuth(true))}
+            title="CRM · Business Intelligence"
+            className="ml-1 text-[9px] font-black tracking-wider px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-600/30 hover:from-amber-400 hover:to-orange-500 transition-all">
+            PRO
+          </button>
         </div>
         <div className="flex items-center gap-1 tab-scroll">
           <button onClick={() => setCurrentTab('chat')}
@@ -607,9 +634,9 @@ export default function App() {
             <Sparkles size={11} className="inline mr-0.5" />{t('header.seccions')}
           </button>
           {empresaAccess && (
-            <button onClick={() => setCurrentTab('biz')}
+            <button onClick={() => setCurrentTab('biz')} title="CRM · Business Intelligence"
               className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'biz' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
-              <BarChart3 size={11} className="inline mr-0.5" />{t('header.biz')}
+              <Briefcase size={11} className="inline mr-0.5" />CRM
             </button>
           )}
           <div className="w-px h-6 bg-slate-600 mx-1" />
@@ -755,7 +782,7 @@ export default function App() {
                       {msg.role === 'agent' && msg.agentName && (
                         <p className="text-[9px] font-bold text-blue-300/80 mb-1 uppercase tracking-wider">⚽ {msg.agentName}</p>
                       )}
-                      <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                      <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{renderRichText(msg.text)}</p>
                       {msg.role === 'agent' && msg.sources?.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1 mt-2">
                           <span className="text-[9px] text-slate-500">{t('chat.sources', 'Fuentes')}:</span>
@@ -885,6 +912,12 @@ export default function App() {
           )}
           <footer className="z-10 p-4 bg-slate-900/90 backdrop-blur-md border-t border-blue-500/30 fixed bottom-0 w-full">
             <div className="flex items-center gap-2 max-w-2xl mx-auto">
+              {messages.length > 0 && (
+                <button onClick={clearConversation} title="Borrar conversación"
+                  className="p-3 rounded-full bg-slate-700 hover:bg-red-600/80 transition-all">
+                  <Trash2 size={18} />
+                </button>
+              )}
               <button onClick={startListening}
                 className={`p-3 rounded-full transition-all ${isRecording ? 'bg-red-500 animate-pulse' : 'bg-slate-700 hover:bg-slate-600'}`}>
                 <Mic size={22} />
