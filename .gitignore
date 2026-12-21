@@ -10,3 +10,6 @@ thumbs.db
 .env
 *.env
 .vercel
+
+# Capturas de Business con datos de usuarios (repo público)
+demo_backup/business_*.jpeg
