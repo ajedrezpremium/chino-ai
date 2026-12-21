@@ -347,6 +347,8 @@ export default async function handler(req, res) {
 
   const messages = sanitizeMessages(body.messages)
   if (!messages) return res.status(413).json({ error: 'messages invalid or too large' })
+  // Data de hoxe: evita respostas tipo "o meu coñecemento remata en 2024".
+  messages.unshift({ role: 'system', content: `Data de hoxe: ${new Date().toISOString().slice(0, 10)} (UTC).` })
 
   // Contexto canónico (herramientas) + subagente (servidor): el addendum lo
   // inyecta el servidor, no el cliente. Empresa exige sesión verificada.

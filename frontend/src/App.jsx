@@ -29,6 +29,9 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 )
 
+// Tinta rosa para a mascota cando fala Chiña (non hai avatar feminino propio).
+const avatarTint = (gender) => gender === 'female' ? { filter: 'hue-rotate(120deg) saturate(1.6) brightness(1.25)' } : undefined
+
 // Render mínimo de markdown nas respostas: **negrita** e `código`.
 function renderRichText(text) {
   if (!text) return null
@@ -594,8 +597,8 @@ export default function App() {
 
         <header className="z-10 p-4 bg-slate-800/80 backdrop-blur-md border-b border-blue-500/30 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-full overflow-hidden shadow-lg flex-shrink-0 cursor-pointer ${agentGender === 'male' ? 'shadow-blue-500/50 bg-blue-600' : 'shadow-pink-500/50 bg-pink-600'}`} onClick={handleGoLanding} title={t('app.back_landing')}>
-            <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} className="w-full h-full object-cover" />
+          <div className={`w-10 h-10 rounded-full overflow-hidden shadow-lg flex-shrink-0 cursor-pointer ${agentGender === 'male' ? 'shadow-blue-500/50 bg-blue-600' : 'shadow-pink-500/50 bg-pink-600'}`} onClick={handleGoLanding} title={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')}>
+            <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} style={avatarTint(agentGender)} className="w-full h-full object-cover" />
           </div>
           <div className="cursor-pointer" onClick={handleGoLanding} title={t('app.back_landing')}>
             <h1 className="font-bold text-lg leading-tight">{t('app.title')}</h1>
@@ -767,8 +770,8 @@ export default function App() {
                   transition={{ type: 'spring', stiffness: 300, damping: 25 }}
                   className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {showAvatar && (
-                    <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-blue-600 shadow-lg shadow-blue-500/30 ring-2 ring-blue-400/30">
-                      <img src="/chino-avatar.webp" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
+                    <div className={`w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-lg ring-2 ${agentGender === 'male' ? 'bg-blue-600 shadow-blue-500/30 ring-blue-400/30' : 'bg-pink-600 shadow-pink-500/30 ring-pink-400/30'}`}>
+                      <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} title={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} style={avatarTint(agentGender)} className="w-full h-full object-cover" />
                     </div>
                   )}
                   {!showAvatar && msg.role === 'agent' && <div className="w-8 flex-shrink-0" />}
@@ -887,8 +890,8 @@ export default function App() {
 
             {isLoading && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-end gap-2">
-                <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-blue-600 shadow-lg shadow-blue-500/30 ring-2 ring-blue-400/30">
-                  <img src="/chino-avatar.webp" alt={t('app.avatar_male')} className="w-full h-full object-cover" />
+                <div className={`w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-lg ring-2 ${agentGender === 'male' ? 'bg-blue-600 shadow-blue-500/30 ring-blue-400/30' : 'bg-pink-600 shadow-pink-500/30 ring-pink-400/30'}`}>
+                  <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} title={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} style={avatarTint(agentGender)} className="w-full h-full object-cover" />
                 </div>
                 <div className="bg-slate-800/90 border border-blue-500/20 rounded-2xl rounded-bl-sm shadow-lg shadow-black/20 px-4 py-3">
                   <div className="flex items-center gap-2">
