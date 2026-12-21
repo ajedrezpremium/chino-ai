@@ -1,3 +1,7 @@
+> **Estándar CAA-WSM v1.0 (20-12-2026).** Este proyecto sigue el modelo de seguridad web agéntica de CHESS AI AGENCY: [`../CHESS AI AGENCY/chessaiagency_security_web.md`](../CHESS AI AGENCY/chessaiagency_security_web.md). Cabeceras aplicadas el 20-12-2026 en `vercel.json` y `frontend/vercel.json`: HSTS `max-age=63072000; includeSubDomains; preload` (actualizado), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` y CSP conservada. Inventario de agentes, responsables, matriz P0/P1/P2 y contactos de incidentes: enlace al estándar.
+
+---
+
 # 🛡️ Seguridad · Chiño AI
 
 Auditoría rápida del 20-dic-2026 (antes de la presentación del 22). Priorizado por riesgo real.
@@ -52,9 +56,19 @@ create trigger trg_prevent_role_change
 - Purgar de los scripts sueltos cualquier credencial restante (`upload_embeddings*`, `probe_*`).
 
 ## Checklist mínimo antes del martes
-- [ ] Rotada la contraseña de la BD de Supabase
-- [ ] Rotada la clave OpenRouter + actualizada en Vercel + redeploy
+- [x] Rotada la clave OpenRouter + actualizada en Vercel + redeploy (21-dic)
+- [ ] Rotada la contraseña de la BD de Supabase (no verificable en local: `db.<ref>.supabase.co` no resuelve, conexión directa solo-IPv6; usar el pooler)
 - [ ] 2FA activo en GitHub/Vercel/Supabase
 - [ ] Límites de gasto puestos en OpenRouter/Groq/Google
 - [x] Trigger anti-cambio de rol aplicado en Supabase (20-dic)
 - [ ] Cuenta admin de Business probada
+- [ ] Saldo en OpenRouter (hoy: saldo -0,20$, sin créditos → gpt-4o-mini devuelve 402)
+
+## Cómo activar 2FA y límites (paso a paso)
+**GitHub** → Settings → Password and authentication → Enable 2FA (TOTP con authenticator; guarda los recovery codes).
+**Vercel** → Account Settings → Authentication → Two-Factor Authentication → Enable.
+**Supabase** → Account Preferences → Multi-factor auth → Add factor TOTP.
+**OpenRouter** (límites) → openrouter.ai → Settings → Limits: poner límite de gasto por clave (hoy la API dice "sin límite") y recargar créditos.
+**Groq** → console.groq.com → Settings/Billing: límite de gasto si está disponible.
+**Google AI Studio** (Gemini) → aistudio.google.com → Billing/Usage limits: revisar cuota del free tier o poner presupuesto en Google Cloud.
+Regla práctica: límite mensual bajo (ej. 10-20$) hasta que el piloto genere ingresos.
