@@ -212,7 +212,8 @@ export default function App() {
       try {
         let query = supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true)
         if (cats.length) query = query.in('category', cats)
-        if (searchTerm) query = query.textSearch('fact_text', searchTerm, { type: 'websearch' })
+        // ilike por término (o fts de PostgREST non admite "websearch" e devolvía 400)
+        if (words.length) query = query.or(words.slice(0, 4).map(w => `fact_text.ilike.%${w}%`).join(','))
         const { data } = await query.limit(25)
         pushFacts(data)
       } catch {}
@@ -228,12 +229,45 @@ export default function App() {
     await Promise.all([vectorJob, keywordJob])
 
     if (merged.length === 0) {
-      const { data: anyFacts } = await supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true).limit(20).catch(() => ({ data: [] }))
-      pushFacts(anyFacts)
+      try {
+        const { data: anyFacts } = await supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true).limit(20)
+        pushFacts(anyFacts)
+      } catch {}
     }
-    const sliced = merged.slice(0, 60)
+
+    // ── Rerank local (gratis, sin LLM): solapamento léxico coa pregunta + MMR ──
+    // Evita mandar 60 feitos ruidosos: elixe os máis relevantes e diversos.
+    const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const tokensOf = (s) => new Set(norm(s).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !stopWords.has(w)))
+    const qTokens = tokensOf(userText)
+    const rerank = (entries, maxN = 12) => {
+      const items = entries.map(e => {
+        const toks = tokensOf(e.text)
+        let overlap = 0
+        for (const w of qTokens) if (toks.has(w)) overlap++
+        return { ...e, toks, overlap }
+      })
+      const pool = items.sort((a, b) => b.overlap - a.overlap)
+      const chosen = []
+      while (chosen.length < maxN && pool.length) {
+        let best = 0, bestVal = -Infinity
+        pool.forEach((c, i) => {
+          let maxSim = 0
+          for (const s of chosen) {
+            let inter = 0
+            for (const w of c.toks) if (s.toks.has(w)) inter++
+            maxSim = Math.max(maxSim, inter / Math.max(1, Math.min(c.toks.size, s.toks.size)))
+          }
+          const val = c.overlap - 0.8 * maxSim
+          if (val > bestVal) { bestVal = val; best = i }
+        })
+        chosen.push(pool.splice(best, 1)[0])
+      }
+      return chosen
+    }
+    const selected = merged.length > 12 ? rerank(merged) : merged
     return {
-      texts: sliced.map(e => e.sourceName ? `${e.text} (Fuente: ${e.sourceName}${e.sourceUrl ? ', ' + e.sourceUrl : ''})` : e.text),
+      texts: selected.map(e => e.sourceName ? `${e.text} (Fuente: ${e.sourceName}${e.sourceUrl ? ', ' + e.sourceUrl : ''})` : e.text),
       sources,
     }
   }
