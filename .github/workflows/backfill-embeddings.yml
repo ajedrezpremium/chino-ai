@@ -1,0 +1,30 @@
+name: Backfill embeddings (Gemini)
+
+# Completa los hechos de knowledge_facts pendientes de re-embeddear con
+# gemini-embedding-001 (1536 dims). El script es idempotente: solo procesa
+# filas con embedding_model distinto de gemini-embedding-001 y termina rápido
+# si no queda nada.
+#
+# Free tier de Gemini: 1.000 peticiones/día (por proyecto y modelo), reset a
+# las 00:00 hora del Pacífico = 08:00 UTC. El cron va a las 08:05 UTC (09:05 CET).
+# Secretos requeridos en el repo: GEMINI_API_KEY y SUPABASE_SECRET_APY_KEY.
+
+on:
+  schedule:
+    - cron: "5 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Re-embeddear hechos pendientes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_SECRET_APY_KEY: ${{ secrets.SUPABASE_SECRET_APY_KEY }}
+        run: python ingestion/reembed_gemini.py

@@ -1,22 +1,27 @@
 # -*- coding: utf-8 -*-
-"""Chiño AI · Re-embeddear TODOS los knowledge_facts con Gemini (free tier).
+"""Chiño AI · Re-embeddear knowledge_facts con Gemini (free tier).
 
 Necesario al cambiar de proveedor de embeddings: la consulta y los hechos deben
-vivir en el mesmo espazo vectorial (gemini-embedding-001, 1536 dims).
+vivir en el mismo espacio vectorial (gemini-embedding-001, 1536 dims).
 
-- Batches de 50 vía batchEmbedContents (límite RPM del free tier).
-- Garda cada vector por REST coa service key de .env.txt.
+- Idempotente y reanudable: solo procesa filas sin `embedding_model` = MODEL
+  (la función match_knowledge también filtra por ese modelo).
+- Lotes pequeños con pausa (free tier: RPM/TPM). Reintentos con backoff ante
+  429 y errores de red (URLError/DNS/timeout).
+- Guarda cada vector + embedding_model por REST con la service key de .env.txt.
+
 Uso: python ingestion/reembed_gemini.py [--limit N] [--dry-run]
 """
-import io, json, os, re, sys, time, urllib.request, urllib.error
+import io, json, os, re, socket, sys, time, urllib.request, urllib.error
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SB = os.environ.get("SUPABASE_URL", "https://kxfokjtfzdznvfykumxy.supabase.co")
 MODEL = "gemini-embedding-001"
 DIMS = 1536
-BATCH = 50
-SLEEP = 6  # segundos entre batches (100 RPM en free tier)
+BATCH = 5      # textos por batchEmbedContents
+SLEEP = 8      # segundos entre lotes
+RETRIES = 5    # reintentos por lote ante 429 / red
 
 
 def grab_env(name):
@@ -62,43 +67,72 @@ def embed_batch(texts):
     return [e.get("values", []) for e in data.get("embeddings", [])]
 
 
-def main():
-    dry = '--dry-run' in sys.argv
-    limit = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None
+def pending_rows(limit=None):
     rows, offset = [], 0
     while True:
-        _, batch = sb(f"knowledge_facts?select=id,fact_text&order=id.asc&limit=1000&offset={offset}")
+        _, batch = sb(f"knowledge_facts?select=id,fact_text,embedding_model&order=id.asc&limit=1000&offset={offset}")
         if not batch:
             break
-        rows += batch
+        rows += [r for r in batch if r.get("embedding_model") != MODEL]
         if limit and len(rows) >= limit:
-            rows = rows[:limit]
-            break
+            return rows[:limit]
         if len(batch) < 1000:
             break
         offset += 1000
-    print(f"hechos a re-embeddear: {len(rows)}{' (dry-run)' if dry else ''}")
-    if dry:
+    return rows
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    limit = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None
+    rows = pending_rows(limit)
+    print(f"hechos pendientes ({MODEL}): {len(rows)}{' (dry-run)' if dry else ''}", flush=True)
+    if dry or not rows:
         return
-    done = 0
+    done, failed = 0, 0
     for i in range(0, len(rows), BATCH):
         chunk = rows[i:i + BATCH]
-        try:
-            vectors = embed_batch([r['fact_text'] for r in chunk])
-        except urllib.error.HTTPError as e:
-            print(f"  batch {i}: HTTP {e.code} {e.read().decode()[:160]}")
-            time.sleep(20)
+        vectors, delay = None, 30
+        for attempt in range(RETRIES + 1):
+            try:
+                vectors = embed_batch([r['fact_text'] for r in chunk])
+                break
+            except urllib.error.HTTPError as e:
+                code = e.code
+                detail = e.read().decode('utf-8', 'replace')[:300]
+                print(f"  batch {i}: HTTP {code} (intento {attempt + 1}) {detail if code != 429 else ''}".strip(), flush=True)
+                if code == 429 and attempt < RETRIES:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                break
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as e:
+                print(f"  batch {i}: red ({e}) intento {attempt + 1}", flush=True)
+                if attempt < RETRIES:
+                    time.sleep(min(delay, 60))
+                    delay *= 2
+                    continue
+                break
+        if vectors is None:
+            failed += len(chunk)
+            time.sleep(SLEEP)
             continue
         for row, vec in zip(chunk, vectors):
             if not vec:
+                failed += 1
                 continue
-            sb(f"knowledge_facts?id=eq.{row['id']}", "PATCH",
-               json.dumps({"embedding": vec}).encode('utf-8'), {"Prefer": "return=minimal"})
-            done += 1
-        print(f"  ...{done}/{len(rows)}")
+            try:
+                sb(f"knowledge_facts?id=eq.{row['id']}", "PATCH",
+                   json.dumps({"embedding": vec, "embedding_model": MODEL}).encode('utf-8'),
+                   {"Prefer": "return=minimal"})
+                done += 1
+            except Exception as e:
+                failed += 1
+                print(f"  patch id {row['id']}: {e}", flush=True)
+        print(f"  ...{done}/{len(rows)} (fallidos {failed})", flush=True)
         time.sleep(SLEEP)
-    _, check = sb("knowledge_facts?select=id&embedding=not.is.null&limit=1", "HEAD", None, {"Prefer": "count=exact"})
-    print(f"FIN · re-embedded {done}")
+    rest = pending_rows()
+    print(f"FIN · re-embedded {done} · fallidos {failed} · quedan {len(rest)}", flush=True)
 
 
 if __name__ == "__main__":
