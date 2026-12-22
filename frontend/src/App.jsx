@@ -9,6 +9,7 @@ import { SYSTEM_PROMPT } from './chino-knowledge'
 import { chatComplete, stripThink } from './ai-models'
 import PitchXI from './PitchXI'
 import { routeAgent } from './agents'
+import { expandQuery, normalizeText } from './rag-query'
 import LiveResultsBanner from './LiveResultsBanner'
 import PushNotif from './PushNotif'
 import XpBar, { awardXp } from './XpBar'
@@ -202,18 +203,19 @@ export default function App() {
       liga:['liga','clasificacion','tabla','posicion','puesto','puntos','lider','jornada','descenso','ascenso'],
       servicios:['abono','abonado','renovar','renovacion','carnet','entrada','entradas','taquilla','precio','cuesta','cuestan','horario','portal','tienda']
     }
-    const t = userText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const expanded = expandQuery(userText)
+    const t = normalizeText(userText + ' ' + expanded.extra.join(' '))
     const cats = Object.entries(CAT_MAP).filter(([_,kw]) => kw.some(k => t.includes(k))).map(([c]) => c)
     const stopWords = new Set(['que','el','la','los','las','un','una','del','en','por','con','para','es','se','su','al','lo','como','mas','pero','sus','le','ya','este','entre','todo','esta','sin','era','muy','cual','quien','a','e','i','o','u','the','of','and','to','in','is','it','for','on','with','as','at','from','or','an','but','not','you','all','can','had','her','was','one','our','out','has','are','have','been','would','could','should','what','when','where','why','how','which','that','this','these','those','do','does','did'])
-    const words = userText.toLowerCase().replace(/[^a-z0-9áéíóúñü\s]/g,' ').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w))
-    const searchTerm = words.join(' ')
+    const words = expanded.base.filter(w => w.length > 2 && !stopWords.has(normalizeText(w)))
+    const keywordTerms = [...new Set([...words, ...expanded.extra])].slice(0, 6)
 
     const keywordJob = (async () => {
       try {
         let query = supabase.from('knowledge_facts').select('fact_text, source_name, source_url').eq('verified', true)
         if (cats.length) query = query.in('category', cats)
-        // ilike por término (o fts de PostgREST non admite "websearch" e devolvía 400)
-        if (words.length) query = query.or(words.slice(0, 4).map(w => `fact_text.ilike.%${w}%`).join(','))
+        // ilike por término expandido (o fts de PostgREST non admite "websearch" e devolvía 400)
+        if (keywordTerms.length) query = query.or(keywordTerms.map(w => `fact_text.ilike.%${w}%`).join(','))
         const { data } = await query.limit(25)
         pushFacts(data)
       } catch {}
@@ -239,7 +241,7 @@ export default function App() {
     // Evita mandar 60 feitos ruidosos: elixe os máis relevantes e diversos.
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     const tokensOf = (s) => new Set(norm(s).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !stopWords.has(w)))
-    const qTokens = tokensOf(userText)
+    const qTokens = tokensOf(userText + ' ' + expanded.extra.join(' '))
     const rerank = (entries, maxN = 12) => {
       const items = entries.map(e => {
         const toks = tokensOf(e.text)
