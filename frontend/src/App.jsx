@@ -36,12 +36,59 @@ const avatarTint = (gender) => gender === 'female' ? { filter: 'hue-rotate(120de
 // Render mínimo de markdown nas respostas: **negrita** e `código`.
 function renderRichText(text) {
   if (!text) return null
-  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g)
   return parts.map((p, i) => {
     if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>
+    if (p.startsWith('*') && p.endsWith('*') && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>
     if (p.startsWith('`') && p.endsWith('`')) return <code key={i} className="bg-slate-900/60 px-1 rounded text-blue-200">{p.slice(1, -1)}</code>
     return <React.Fragment key={i}>{p}</React.Fragment>
   })
+}
+
+// Extrae la cita de un hecho verificado:
+//   "[Libro: Título · p.12] ..."  → libro con página
+//   "[Libro: Título] ..."         → libro sin página (TXT)
+//   source_name / source_url      → fuente web
+function parseFactCitation(factText, sourceName, sourceUrl) {
+  const text = String(factText || '')
+  const book = text.match(/^\[Libro:\s*([^\]]+)\]\s*/i)
+  if (book) {
+    let title = book[1].trim()
+    let page = null
+    const pg = title.match(/^(.*?)\s*·\s*p\.?\s*(\d+)$/i)
+    if (pg) { title = pg[1].trim(); page = parseInt(pg[2], 10) }
+    return { kind: 'libro', name: title, page, url: sourceUrl || null }
+  }
+  const src = text.match(/^\[Fuente:\s*([^\]]+)\]\s*/i)
+  if (src) return { kind: 'fuente', name: src[1].trim(), page: null, url: sourceUrl || null }
+  if (sourceName) return { kind: 'web', name: sourceName, page: null, url: sourceUrl || null }
+  return null
+}
+
+const factBody = (factText) => String(factText || '').replace(/^\[(?:Libro|Fuente):[^\]]+\]\s*/i, '').trim()
+
+// Palabras que no sirven para decidir si una respuesta usa una fuente.
+const CITE_STOP = new Set(['fue', 'son', 'era', 'ser', 'tiene', 'tienen', 'desde', 'hasta', 'sobre', 'cuando', 'donde', 'porque', 'para', 'como', 'pero', 'mas', 'muy', 'todo', 'toda', 'todos', 'todas', 'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'aquel', 'aquella', 'sus', 'nuestro', 'nuestra', 'libro', 'libros', 'futbol', 'celta', 'vigo', 'real', 'club', 'pregunta', 'preguntas', 'desafio', 'what', 'when', 'where', 'which', 'who', 'whom', 'whose', 'were', 'have', 'this', 'that', 'these', 'those', 'from', 'with', 'about', 'into', 'than', 'then', 'also', 'just', 'some', 'more', 'most'])
+const looseNorm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const wordSet = (s) => new Set(looseNorm(s).split(/[^a-z0-9ñ]+/).filter(w => w.length >= 4 && !CITE_STOP.has(w)))
+
+// ¿La respuesta del modelo usa realmente el hecho de libro asociado a la fuente?
+// Evita mostrar chips de fuentes que el modelo no utilizó (p. ej. en rechazos).
+function answerUsesSource(answer, source, question) {
+  if (source.kind !== 'libro') return true
+  const ans = looseNorm(answer)
+  if (source.page && new RegExp(`(?:^|\\s)p\\.?\\s*${source.page}(?:\\s|$)`).test(ans.replace(/[^a-z0-9.]+/g, ' '))) return true
+  const ansWords = new Set(ans.split(/[^a-z0-9ñ]+/).filter(Boolean))
+  const qWords = wordSet(question)
+  let hits = 0
+  for (const w of wordSet((source.evidence || []).join(' '))) {
+    if (qWords.has(w)) continue
+    if (ansWords.has(w) || ansWords.has(w + 's') || ansWords.has(w + 'es')) {
+      hits++
+      if (hits >= 2) return true
+    }
+  }
+  return false
 }
 
 // Sin claves LLM en el cliente: todo pasa por /api/chat y /api/embeddings (servidor)
@@ -158,22 +205,19 @@ export default function App() {
     // + categoría (contexto). Devuelve textos (con fuente si existe) y fuentes para la UI.
     const seen = new Set()
     const merged = []
-    const seenSrc = new Set()
-    const sources = []
     const pushFacts = (arr) => {
       for (const f of arr || []) {
         const ft = typeof f === 'string' ? f : f.fact_text
         if (!ft || seen.has(ft)) continue
         seen.add(ft)
-        const entry = { text: ft, sourceName: f?.source_name || null, sourceUrl: f?.source_url || null }
-        merged.push(entry)
-        if ((entry.sourceUrl || entry.sourceName) && sources.length < 3) {
-          const k = entry.sourceUrl || entry.sourceName
-          if (!seenSrc.has(k)) {
-            seenSrc.add(k)
-            sources.push({ name: entry.sourceName || 'Fuente', url: entry.sourceUrl || null })
-          }
-        }
+        const sourceName = f?.source_name || null
+        const sourceUrl = f?.source_url || null
+        merged.push({
+          text: factBody(ft) || ft,
+          sourceName,
+          sourceUrl,
+          citation: parseFactCitation(ft, sourceName, sourceUrl),
+        })
       }
     }
     const vectorJob = (async () => {
@@ -242,14 +286,14 @@ export default function App() {
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     const tokensOf = (s) => new Set(norm(s).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !stopWords.has(w)))
     const qTokens = tokensOf(userText + ' ' + expanded.extra.join(' '))
+    const scoreItem = (e) => {
+      const toks = tokensOf(e.text)
+      let overlap = 0
+      for (const w of qTokens) if (toks.has(w)) overlap++
+      return { ...e, toks, overlap }
+    }
     const rerank = (entries, maxN = 12) => {
-      const items = entries.map(e => {
-        const toks = tokensOf(e.text)
-        let overlap = 0
-        for (const w of qTokens) if (toks.has(w)) overlap++
-        return { ...e, toks, overlap }
-      })
-      const pool = items.sort((a, b) => b.overlap - a.overlap)
+      const pool = [...entries].sort((a, b) => b.overlap - a.overlap)
       const chosen = []
       while (chosen.length < maxN && pool.length) {
         let best = 0, bestVal = -Infinity
@@ -267,9 +311,47 @@ export default function App() {
       }
       return chosen
     }
-    const selected = merged.length > 12 ? rerank(merged) : merged
+    const scored = merged.map(scoreItem)
+    const selected = scored.length > 12 ? rerank(scored) : scored
+
+    // Fuentes citadas: solo hechos con fuente que compartan términos
+    // distintivos (≥4 letras, no genéricos) con la pregunta.
+    const qCiteTokens = [...tokensOf(userText)].filter(w => w.length >= 4 && !CITE_STOP.has(w))
+    const citeHits = (text) => {
+      let n = 0
+      for (const w of tokensOf(text)) if (qCiteTokens.includes(w)) n++
+      return n
+    }
+    const sourcePool = selected
+      .filter(e => e.citation)
+      .map(e => ({ e, hits: citeHits(e.text) }))
+      .filter(x => x.hits > 0)
+      .sort((a, b) => b.hits - a.hits)
+    const minHits = sourcePool.length ? Math.ceil(sourcePool[0].hits * 0.5) : 0
+    const sourceMap = new Map()
+    for (const { e, hits } of sourcePool) {
+      if (hits < minHits) break
+      const c = e.citation
+      const key = c.kind === 'libro'
+        ? `libro:${c.name}:${c.page || ''}`
+        : (c.url || `src:${c.name}`)
+      let src = sourceMap.get(key)
+      if (!src) {
+        if (sourceMap.size >= 3) break
+        src = { ...c, evidence: [] }
+        sourceMap.set(key, src)
+      }
+      src.evidence.push(e.text)
+    }
+    const sources = [...sourceMap.values()]
+
     return {
-      texts: selected.map(e => e.sourceName ? `${e.text} (Fuente: ${e.sourceName}${e.sourceUrl ? ', ' + e.sourceUrl : ''})` : e.text),
+      texts: selected.map(e => {
+        const c = e.citation
+        if (!c) return e.text
+        const ref = `${c.name}${c.page ? ', p. ' + c.page : ''}${c.url ? ', ' + c.url : ''}`
+        return `${e.text} (Fuente: ${ref})`
+      }),
       sources,
     }
   }
@@ -496,7 +578,7 @@ export default function App() {
         let facts = await fetchRelevantFacts(userText)
         if (facts.texts.length === 0) facts = await fetchRelevantFacts('') // fallback to any facts
         const factsStr = facts.texts.join('\n')
-        const factSources = facts.sources.filter(s => s.url)
+        const factSources = facts.sources || []
         // Always include core anti-hallucination facts
         const CORE_TRUTHS = [
           'O Celta NUNCA gañou a Copa do Rei. Subcampión en 1948, 1994 e 2001.',
@@ -537,7 +619,7 @@ export default function App() {
 
         const apiMessages = [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'system', content: `Hechos verificados:\n${finalFactsStr}` },
+          { role: 'system', content: `Hechos verificados:\n${finalFactsStr}\n\nCita de fuentes: si usas un dato procedente de un libro, menciona en la respuesta el título y la página tal como aparecen en el hecho (ej.: «Las 100 mejores historias del fútbol, p. 21»). No inventes fuentes ni páginas. Los hechos verificados incluyen datos de libros de historia del fútbol: si alguno responde a la pregunta (aunque no sea exclusivamente sobre el Celta), úsalo y respóndela con ese dato.` },
           // Sin snapshot estático de Liga: la clasificación vigente la inyecta el
           // servidor desde liga_standings (herramienta de Competición).
           // El addendum del subagente lo inyecta el SERVIDOR según agentId (empresa exige sesión verificada)
@@ -576,7 +658,10 @@ export default function App() {
         if (hasCupon) hasCupon.forEach(m => { const c = m.match(/\[CUPON:\s*([A-Z0-9_-]+)\]/i); if (c?.[1]) coupons.push(c[1].toUpperCase()) })
         const aiText = raw.replace(/\[OFERTA:[^\]]+\]\([^)]+\)/g, '').replace(/\[ENLACE:[^\]]+\]\([^)]+\)/g, '').replace(/\[CUPON:\s*[A-Z0-9_-]+\]/gi, '').replace('[PITCHXI]', '').trim()
         const hasCommercial = actions.length > 0 || coupons.length > 0
-        const finalMsg = { role: 'agent', text: aiText, showPitch, agentId: routedAgent.id, agentName: routedAgent.name, sources: factSources.length ? factSources : undefined, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }
+        const usedSources = factSources
+          .filter(s => answerUsesSource(aiText, s, userText))
+          .map(({ evidence, ...s }) => s)
+        const finalMsg = { role: 'agent', text: aiText, showPitch, agentId: routedAgent.id, agentName: routedAgent.name, sources: usedSources.length ? usedSources : undefined, actions: actions.length ? actions : undefined, coupons: coupons.length ? [...new Set(coupons)] : undefined }
         if (streamIdx !== null) setMessages(prev => prev.map((m, i) => (i === streamIdx ? finalMsg : m)))
         else setMessages(prev => [...prev, finalMsg])
         saveMessage('agent', aiText, hasCommercial)
@@ -823,11 +908,17 @@ export default function App() {
                       )}
                       <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{renderRichText(msg.text)}</p>
                       {msg.role === 'agent' && msg.sources?.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1 mt-2">
-                          <span className="text-[9px] text-slate-500">{t('chat.sources', 'Fuentes')}:</span>
-                          {msg.sources.map((s, i) => (
-                            <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" className="text-[9px] text-blue-300 bg-slate-900/60 border border-slate-700 rounded-full px-2 py-0.5 hover:border-blue-500 transition-colors">📄 {s.name}</a>
-                          ))}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {msg.sources.map((s, i) => {
+                            const isBook = s.kind === 'libro'
+                            const label = `${isBook ? '📖' : '📄'} ${t('chat.source', 'Fuente')}: ${s.name}${isBook && s.page ? ` · p. ${s.page}` : ''}`
+                            const chipCls = 'inline-flex items-center max-w-full text-left break-words text-[10px] text-blue-200 bg-slate-900/70 border border-slate-700 rounded-full px-2.5 py-0.5 leading-relaxed'
+                            return s.url ? (
+                              <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" title={label} className={`${chipCls} hover:border-blue-400 hover:text-blue-100 transition-colors`}>{label}</a>
+                            ) : (
+                              <span key={i} title={label} className={chipCls}>{label}</span>
+                            )
+                          })}
                         </div>
                       )}
                       {msg.role === 'agent' && msg.showPitch && <PitchXI />}

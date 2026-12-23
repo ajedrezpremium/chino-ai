@@ -67,6 +67,8 @@
     "cancel": "Cancelar",
     "send": "Enviar",
     "fallback": "Perdona, non puiden procesar iso.",
+    "source": "Fonte",
+    "sources": "Fontes",
     "chrome_voice": "Usa Chrome para voz.",
     "typing": "escribindo..."
   },

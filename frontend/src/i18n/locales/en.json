@@ -67,6 +67,8 @@
     "cancel": "Cancel",
     "send": "Send",
     "fallback": "Sorry, I couldn't process that.",
+    "source": "Source",
+    "sources": "Sources",
     "chrome_voice": "Use Chrome for voice.",
     "typing": "typing..."
   },
