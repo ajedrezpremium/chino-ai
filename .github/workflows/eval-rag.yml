@@ -1,0 +1,48 @@
+name: Eval RAG (Chiño AI)
+
+# Evaluación automática de la calidad del RAG contra producción:
+# - 17 preguntas del Test de Experto (objetivo >=16/17)
+# - 7 casos RAG ampliados (libros/fuentes, rechazos, GL/ES/EN, datos canónicos)
+# - 9 tests unitarios deterministas del pipeline
+# Usa /api/chat y /api/embeddings de producción (sin claves LLM en el repo).
+# Se ejecuta también a mano: Actions > "Eval RAG (Chiño AI)" > Run workflow.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Tests unitarios RAG
+        run: npm run eval:unit
+      - name: Evaluación RAG contra producción
+        env:
+          SUPABASE_URL: https://kxfokjtfzdznvfykumxy.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SECRET_APY_KEY }}
+          EVAL_MIN_CORE: "16"
+          EVAL_MIN_RAG: "6"
+          EVAL_DELAY_MS: "65000"
+          EVAL_CASE_RETRIES: "2"
+        run: npm run eval:prod
+      - name: Publicar informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-rag-${{ github.run_id }}
+          path: |
+            eval/eval_resultados_*_prod.md
+            eval/eval_resultados_*_prod.json

@@ -13,7 +13,9 @@ const OR_URL = 'https://openrouter.ai/api/v1/chat/completions'
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 const GROQ_MODELS = (process.env.GROQ_MODELS || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
   .split(',').map((s) => s.trim()).filter(Boolean)
-const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash')
+// gemini-3.5-flash-lite actúa de respaldo cuando el cupo diario gratuito de
+// gemini-3.5-flash se agota; mantiene la cadena de chat operativa sin coste.
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash,gemini-3.5-flash-lite')
   .split(',').map((s) => s.trim()).filter(Boolean)
 const OR_CHAIN = (process.env.CHAT_MODELS || '')
   .split(',').map((s) => s.trim()).filter(Boolean)
@@ -30,6 +32,7 @@ const UPSTREAM_TIMEOUT_MS = 20000
 const DEADLINE_MS = 50000
 const ROLES = new Set(['system', 'user', 'assistant'])
 const MAX_TOTAL_CHARS = 150000
+const MAX_SYSTEM_CHARS = 24000
 const EMPRESA_ROLES = new Set(['admin', 'empresa', 'directivo', 'staff', 'fundacion', 'proveedor'])
 
 // ── Candidatos (proveedor, modelo) con estado de salud por instancia ───────
@@ -60,15 +63,22 @@ function markFail(c, status) {
 }
 function markOk(c) { c.fails = 0; c.cooldownUntil = 0 }
 
-// ── Rate-limit best-effort por IP: 30 req/min ───────────────────────────────
+// ── Rate-limit best-effort por IP: 20 req/min y 300 req/día (P0, por instancia) ─
 const hits = new Map()
+const dailyHits = new Map()
 function rateOk(ip) {
   const now = nowMs()
   const arr = (hits.get(ip) || []).filter((t) => now - t < 60000)
   arr.push(now)
   hits.set(ip, arr)
   if (hits.size > 1000) hits.clear()
-  return arr.length <= 30
+  const dayKey = `${ip}:${new Date().toISOString().slice(0, 10)}`
+  const d = (dailyHits.get(dayKey) || 0) + 1
+  dailyHits.set(dayKey, d)
+  if (dailyHits.size > 5000) dailyHits.clear()
+  const perMinute = Number(process.env.CHINO_AI_RATE_PER_MIN || 20)
+  const perDay = Number(process.env.CHINO_AI_RATE_PER_DAY || 300)
+  return arr.length <= perMinute && d <= perDay
 }
 
 const stripThink = (t) =>
@@ -80,12 +90,27 @@ function sanitizeMessages(input) {
   let total = 0
   for (const m of input.slice(-40)) {
     if (!m || !ROLES.has(m.role) || typeof m.content !== 'string') continue
-    const content = m.content.slice(0, 12000)
+    const limit = m.role === 'system' ? MAX_SYSTEM_CHARS : 12000
+    const content = m.content.slice(0, limit)
     total += content.length
     if (total > MAX_TOTAL_CHARS) return null
     out.push({ role: m.role, content })
   }
   return out.length ? out : null
+}
+
+// Gemini (compat OpenAI) solo respeta el último mensaje system si hay varios:
+// al inyectar hechos + addendum perdía los hechos. Unificamos todos los system
+// en uno al principio para todos los proveedores.
+export function mergeSystemMessages(messages) {
+  const systems = []
+  const rest = []
+  for (const m of messages) {
+    if (m.role === 'system') systems.push(m.content)
+    else rest.push(m)
+  }
+  if (!systems.length) return rest
+  return [{ role: 'system', content: systems.join('\n\n') }, ...rest]
 }
 
 function clamp(n, lo, hi, fallback) {
@@ -328,8 +353,17 @@ async function validateMarkers(text) {
     .replace(/\[(OFERTA|ENLACE):\s*([^\]]+)\]\(([^)]+)\)/gi, (m, _t, _txt, u) => (domainOk(u) ? m : ''))
 }
 
+function isDisabled() {
+  const v = String(process.env.CHINO_AI_DISABLED || '').toLowerCase().trim()
+  return v === '1' || v === 'true' || v === 'yes' || v === 'on'
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' })
+
+  if (isDisabled()) {
+    return res.status(503).json({ error: 'service_disabled', message: 'Chiño AI está temporalmente desactivado por mantenimiento de seguridad.' })
+  }
 
   const host = req.headers.host || ''
   const origin = req.headers.origin
@@ -363,6 +397,7 @@ export default async function handler(req, res) {
     if (allowed) inserts.push({ role: 'system', content: agent.addendum })
   }
   if (inserts.length) messages.splice(Math.max(messages.length - 1, 0), 0, ...inserts)
+  const finalMessages = mergeSystemMessages(messages)
 
   const temperature = clamp(body.temperature, 0, 1, 0.3)
   const maxTokens = Math.round(clamp(body.maxTokens, 64, 4096, 1200))
@@ -373,7 +408,7 @@ export default async function handler(req, res) {
   for (const cand of orderedCandidates()) {
     if (nowMs() > deadline) { lastError = 'deadline'; break }
     try {
-      const upstream = await callUpstream(cand, { messages, temperature, max_tokens: maxTokens, stream })
+      const upstream = await callUpstream(cand, { messages: finalMessages, temperature, max_tokens: maxTokens, stream })
       if (!upstream.ok) {
         lastError = `API ${upstream.status} (${cand.provider}/${cand.model})`
         if (RETRYABLE.has(upstream.status)) markFail(cand, upstream.status)

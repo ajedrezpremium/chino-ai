@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "eval:unit": "node --test eval/rag-unit.test.mjs",
+    "eval:prod": "node eval/run-eval-prod.mjs",
+    "eval": "npm run eval:unit && npm run eval:prod"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.108.2",
     "pg": "^8.21.0"

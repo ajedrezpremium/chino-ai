@@ -1,4 +1,6 @@
-// Test de Experto — ejecuta las 17 preguntas contra el MISMO modelo/prompt/RAG que producción.
+// Test de Experto — LEGACY: runner histórico con OpenRouter ( embeddings +
+// modelo free ). La evaluación vigente es eval/run-eval-prod.mjs, que replica
+// el pipeline real de producción (Gemini embeddings + Supabase + UI + fuentes).
 // Env: SUPABASE_URL, SUPABASE_SERVICE_KEY, OPENROUTER_KEY
 // Salida: eval/eval_resultados_<fecha>.md
 import { createClient } from '@supabase/supabase-js'

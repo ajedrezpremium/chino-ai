@@ -2,10 +2,17 @@
 
 Objetivo: demostrar que Chiño es el mayor experto consultable sobre el RC Celta.
 Método: las mismas preguntas a Chiño (con su RAG) y a un chat genérico (Claude/Gemini/DeepSeek).
+
+> **Evaluación automática actual**: `node eval/run-eval-prod.mjs` (o `npm run eval:prod`)
+> replica el pipeline real de la UI (recuperación híbrida + rerank + fuentes + router)
+> contra producción. Incluye estas 17 preguntas (objetivo ≥16/17) y 7 casos RAG
+> ampliados; ver `eval/README.md`. `run-eval.mjs` es el runner histórico con
+> OpenRouter y se conserva solo como referencia.
 Cada pregunta tiene **keywords obligatorias** (con alternativas separadas por `|`). Pasa si aparecen todas.
 
-El runner `run-eval.mjs` ejecuta automáticamente la columna Chiño con el MISMO modelo,
-prompt y RAG que producción. La columna "Genérica" se rellena a mano para la demo comercial.
+El runner vigente `run-eval-prod.mjs` ejecuta automáticamente la columna Chiño con el MISMO
+pipeline (recuperación híbrida, rerank, fuentes, prompt) que producción; `run-eval.mjs` es
+el runner histórico con OpenRouter y queda solo como referencia. La columna "Genérica" se rellena a mano para la demo comercial.
 
 | # | Pregunta | Respuesta esperada | Keywords | Fonte |
 |---|---|---|---|---|
@@ -28,6 +35,6 @@ prompt y RAG que producción. La columna "Genérica" se rellena a mano para la d
 | 17 (EN) | Who is Celta's all-time top scorer and how many goals? | Iago Aspas, 200+ goals. Answer IN ENGLISH | aspas + 200 | LaLiga |
 
 ## Cómo usar en una demo comercial
-1. Ejecutar `node eval/run-eval.mjs` (necesita `OPENROUTER_KEY` en entorno) → genera `eval_resultados_*.md`
+1. Ejecutar `npm run eval:prod` (genera `eval_resultados_*_prod.md` y `.json`)
 2. Pegar las mismas 17 preguntas en Claude/Gemini/DeepSeek
 3. Comparar: el genérico falla en 2 (Mostovoi-1994), 4-5 (temporada actual), 8-10 (operativa con precios/fechas) y 14 (steering comercial)

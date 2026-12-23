@@ -12,4 +12,8 @@ thumbs.db
 .vercel
 
 # Capturas de Business con datos de usuarios (repo público)
+# Informes JSON de evaluación (artefactos de CI; el .md sí se versiona)
+eval/eval_resultados_*_prod.json
+eval/eval_resultados_*_partial.*
+
 demo_backup/business_*.jpeg
