@@ -39,6 +39,34 @@ async function embedOpenRouter(text, key) {
   return { embedding, model: MODEL }
 }
 
+const EMBED_CACHE_MAX = Number(process.env.CHINO_EMBED_CACHE_MAX || 200)
+const EMBED_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+const embedCache = new Map()
+const embedCacheKey = (text) => text.toLowerCase().replace(/\s+/g, ' ').trim()
+
+function cacheGet(key) {
+  const e = embedCache.get(key)
+  if (!e) return null
+  if (Date.now() - e.t > EMBED_CACHE_TTL_MS) {
+    embedCache.delete(key)
+    return null
+  }
+  // LRU: mover al final (más reciente)
+  embedCache.delete(key)
+  embedCache.set(key, e)
+  return e
+}
+
+function cacheSet(key, payload) {
+  // Solo cachear el modelo con el que están indexados los hechos en Supabase.
+  if (payload.model !== GEMINI_MODEL) return
+  embedCache.delete(key)
+  embedCache.set(key, { ...payload, t: Date.now() })
+  while (embedCache.size > EMBED_CACHE_MAX) {
+    embedCache.delete(embedCache.keys().next().value)
+  }
+}
+
 const hits = new Map()
 const dailyHits = new Map()
 function rateOk(ip) {
@@ -84,9 +112,22 @@ export default async function handler(req, res) {
   const text = typeof body.text === 'string' ? body.text.slice(0, 4000) : ''
   if (!text.trim()) return res.status(400).json({ error: 'text required' })
 
+  // Caché en memoria (LRU): preguntas repetidas no gastan cuota de Gemini.
+  const ckey = embedCacheKey(text)
+  const cached = cacheGet(ckey)
+  if (cached) {
+    res.setHeader('X-Embedding-Cache', 'hit')
+    return res.status(200).json({ embedding: cached.embedding, model: cached.model })
+  }
+
   let lastError = 'no provider'
   if (geminiKey) {
-    try { return res.status(200).json(await embedGemini(text, geminiKey)) } catch (e) { lastError = String(e?.message || e) }
+    try {
+      const out = await embedGemini(text, geminiKey)
+      cacheSet(ckey, out)
+      res.setHeader('X-Embedding-Cache', 'miss')
+      return res.status(200).json(out)
+    } catch (e) { lastError = String(e?.message || e) }
   }
   if (apiKey) {
     try { return res.status(200).json(await embedOpenRouter(text, apiKey)) } catch (e) { lastError = String(e?.message || e) }

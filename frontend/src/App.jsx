@@ -10,6 +10,7 @@ import { chatComplete, stripThink } from './ai-models'
 import PitchXI from './PitchXI'
 import { routeAgent } from './agents'
 import { expandQuery, normalizeText } from './rag-query'
+import { getCachedEmbedding, setCachedEmbedding } from './embedding-cache'
 import LiveResultsBanner from './LiveResultsBanner'
 import PushNotif from './PushNotif'
 import XpBar, { awardXp } from './XpBar'
@@ -186,8 +187,11 @@ export default function App() {
   }
 
   const getEmbedding = async (text) => {
-    // Endpoint servidor /api/embeddings (clave solo en Vercel). Si falla, null:
-    // el RAG por palabras clave sigue funcionando sin la vía vectorial.
+    // 1) Caché local LRU (localStorage): misma pregunta → sin red ni cuota Gemini.
+    const cached = getCachedEmbedding(text)
+    if (cached) return cached.embedding
+    // 2) Endpoint servidor /api/embeddings (clave solo en Vercel). Si falla, null:
+    //    el RAG por palabras clave sigue funcionando sin la vía vectorial.
     try {
       const res = await fetch('/api/embeddings', {
         method: 'POST',
@@ -196,7 +200,9 @@ export default function App() {
       })
       if (!res.ok) return null
       const data = await res.json().catch(() => null)
-      return data?.embedding || null
+      const embedding = data?.embedding || null
+      if (embedding) setCachedEmbedding(text, embedding, data?.model)
+      return embedding
     } catch { return null }
   }
 
