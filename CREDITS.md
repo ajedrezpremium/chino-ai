@@ -11,3 +11,7 @@
 | 5 · 2025 Regreso a Europa | `europa-2025-{960,1920,2560}.webp` | Imagen original `2025 El regreso a Europa.webp`; reescalado a 2560×1440 y enfoque suave | Uso interno del proyecto (misma procedencia que la imagen original) |
 
 La portada 3 (`europa-2001-*.webp`) es una obra derivada de la fotografía de juantiagues y se distribuye bajo la misma licencia **CC BY-SA 2.0**. El crédito también aparece incrustado en la esquina inferior izquierda de la imagen.
+
+## Alias de compatibilidad PWA
+
+En `frontend/public/` se mantienen además los 5 nombres antiguos (`Mostovoi Celta.jpg`, `Iago Aspas · MITO VIVIENTE.jpg`, `11deMemoria Celta.jpg`, `Celta de Vigo · ASCENSO A 1ª.jpg`, `2025 El regreso a Europa.webp`) con las versiones mejoradas a 1920×1080. Sirven para que las cachés antiguas del service worker sigan mostrando las portadas mientras se actualizan.

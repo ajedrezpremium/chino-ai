@@ -28,7 +28,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,png,webp,svg,json,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        globIgnores: ['**/chino-avatar.png', 'covers/**'],
+        globIgnores: ['**/chino-avatar.png', 'covers/**', '**/2025 El regreso a Europa.webp'],
         runtimeCaching: [
           {
             urlPattern: /\/covers\/.*\.webp$/i,
