@@ -5,12 +5,15 @@ import { GaliciaFlag, SpainFlag, UKFlag } from './i18n/LanguageSwitcher'
 import { MessageCircle } from 'lucide-react'
 
 const moments = [
-  { img: '/Mostovoi Celta.jpg' },
-  { img: '/Iago Aspas · MITO VIVIENTE.jpg' },
-  { img: '/11deMemoria Celta.jpg' },
-  { img: '/Celta de Vigo · ASCENSO A 1ª.jpg' },
-  { img: '/2025 El regreso a Europa.webp' },
+  { img: '/covers/mostovoi' },
+  { img: '/covers/aspas' },
+  { img: '/covers/europa-2001' },
+  { img: '/covers/ascenso' },
+  { img: '/covers/europa-2025' },
 ]
+
+const COVER_WIDTHS = [960, 1920, 2560]
+const coverSrcSet = (base) => COVER_WIDTHS.map(w => `${base}-${w}.webp ${w}w`).join(', ')
 
 const PARTICLES = 20
 const MOMENT_KEYS = ['m0', 'm1', 'm2', 'm3', 'm4']
@@ -31,6 +34,15 @@ export default function LandingView({ agentGender, onEnter }) {
     const t = setInterval(() => setIdx(i => (i + 1) % moments.length), 5000)
     return () => clearInterval(t)
   }, [])
+
+  // Precargar la siguiente portada para que el cambio de slide sea instantáneo
+  useEffect(() => {
+    const next = moments[(idx + 1) % moments.length]
+    const pre = new Image()
+    pre.sizes = '100vw'
+    pre.srcset = coverSrcSet(next.img)
+    pre.src = `${next.img}-1920.webp`
+  }, [idx])
 
   useEffect(() => {
     const el = containerRef.current
@@ -88,7 +100,7 @@ export default function LandingView({ agentGender, onEnter }) {
           className="absolute inset-0"
           style={{ transform: `translate(${mouse.x * -15}px, ${mouse.y * -15}px)` }}>
           <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-slate-900/40 z-10" />
-          <img src={m.img} alt={t(`landing.${MOMENT_KEYS[idx]}_title`)} className="w-full h-full object-cover" />
+          <img src={`${m.img}-1920.webp`} srcSet={coverSrcSet(m.img)} sizes="100vw" width="2560" height="1440" alt={t(`landing.${MOMENT_KEYS[idx]}_title`)} className="w-full h-full object-cover" decoding="async" fetchpriority={idx === 0 ? 'high' : 'auto'} />
         </motion.div>
       </AnimatePresence>
 

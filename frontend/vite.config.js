@@ -28,8 +28,13 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,png,webp,svg,json,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        globIgnores: ['**/chino-avatar.png'],
+        globIgnores: ['**/chino-avatar.png', 'covers/**'],
         runtimeCaching: [
+          {
+            urlPattern: /\/covers\/.*\.webp$/i,
+            handler: 'CacheFirst',
+            options: { cacheName: 'landing-covers', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 } }
+          },
           {
             urlPattern: /^https:\/\/kxfokjtfzdznvfykumxy\.supabase\.co\/rest\/v1\/.*/i,
             handler: 'NetworkFirst',
