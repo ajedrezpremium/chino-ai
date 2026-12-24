@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chiño AI · Pitch & Infografías</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, 'Segoe UI', system-ui, Arial, sans-serif; color: #eaf3ff; background: radial-gradient(900px 500px at 90% -10%, rgba(56,189,248,.20), transparent 60%), radial-gradient(700px 450px at 0% 110%, rgba(251,191,36,.10), transparent 60%), #050b17; padding: 48px 28px 64px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: 2.8px; text-transform: uppercase; color: #7f9bb9; margin-bottom: 12px; }
+  .brand b { color: #7dd3fc; }
+  h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.02; letter-spacing: -2px; font-weight: 900; }
+  h1 span { color: #7dd3fc; }
+  .lead { margin-top: 12px; color: #a9bfd8; font-size: 17px; line-height: 1.5; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; margin-top: 32px; align-items: start; }
+  .card { background: linear-gradient(160deg, rgba(19,39,70,.78), rgba(8,19,38,.7)); border: 1px solid rgba(125,211,252,.18); border-radius: 20px; padding: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .card h2 { font-size: 20px; margin-bottom: 8px; }
+  .card p { color: #9fb5ce; font-size: 14px; line-height: 1.45; margin-bottom: 16px; }
+  .links { display: flex; flex-wrap: wrap; gap: 9px; }
+  a.btn { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .4px; padding: 9px 13px; border-radius: 10px; color: #06101f; background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
+  a.btn.ghost { background: rgba(56,189,248,.08); color: #bfe9ff; border: 1px solid rgba(125,211,252,.28); }
+  a.btn.amber { background: linear-gradient(135deg, #fde68a, #fbbf24); }
+  .preview { margin-top: 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(125,211,252,.16); background: #040a15; }
+  .preview img { display: block; width: 100%; height: auto; }
+  .stack { display: grid; gap: 22px; }
+  .footer { margin-top: 34px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #607a9a; }
+  .footer b { color: #7dd3fc; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>CHIÑO AI</b> · CHESS AI AGENCY · PRESENTACIÓN</div>
+  <h1>Pitch actualizado <span>+ 2 infografías</span></h1>
+  <p class="lead">Versión profesional y visual de la presentación de Chiño AI para el RC Celta: oportunidad de comunidad, solución con gamificación y equipo de agentes coordinado, evidencia de calidad y piloto de 30 días.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Pitch deck · 14 diapositivas</h2>
+      <p>Incluye las dos infografías como diapositivas (flujo del abonado y equipo de agentes), datos actualizados de comunidad, RAG y test de experto.</p>
+      <div class="links">
+        <a class="btn" href="pitch-deck.html">Abrir deck HTML</a>
+        <a class="btn amber" href="pitch-deck.pdf">Descargar PDF</a>
+      </div>
+      <div class="preview"><img src="infografia-flujo-abonado.png" alt="Vista previa de la infografía del flujo del abonado" loading="lazy" /></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Infografía 01 · Flujo del abonado</h2>
+        <p>23.000 socios, 13.000 en lista de espera y +5M en RRSS. Viaje de 5 etapas coordinadas entre lo administrativo, técnico y comercial, con gamificación y retorno medible.</p>
+        <div class="links">
+          <a class="btn" href="infografia-flujo-abonado.html">Abrir HTML</a>
+          <a class="btn ghost" href="infografia-flujo-abonado.png">Descargar PNG</a>
+        </div>
+        <div class="preview"><img src="infografia-flujo-abonado.png" alt="Infografía flujo del abonado" loading="lazy" /></div>
+      </div>
+      <div class="card">
+        <h2>Infografía 02 · Equipo de agentes</h2>
+        <p>Un núcleo RAG compartido, router de intención, 6 agentes públicos y 6 agentes de empresa con acceso por área. Coordinación total bajo la regla de cero invenciones.</p>
+        <div class="links">
+          <a class="btn" href="infografia-equipo-agentes.html">Abrir HTML</a>
+          <a class="btn ghost" href="infografia-equipo-agentes.png">Descargar PNG</a>
+        </div>
+        <div class="preview"><img src="infografia-equipo-agentes.png" alt="Infografía equipo de agentes" loading="lazy" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span><b>Chiño AI</b> · chinoaiagent.vercel.app · 24-dic-2026</span>
+    <span>Hecho en Vigo · Para o mundo celeste</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Infografía 02 · Equipo de agentes · Chiño AI</title>
+<style>
+  @page { size: 1600px 1000px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cyan: #38bdf8; --ice: #7dd3fc; --amber: #fbbf24; --green: #34d399; --pink: #f472b6; --violet: #a78bfa;
+    --text: #eaf3ff; --muted: #9bb2cd; --dim: #647c9c; --line: rgba(125, 211, 252, .19);
+  }
+  html, body { background: #020617; }
+  body { font-family: Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .poster {
+    width: 1600px; height: 1000px; position: relative; overflow: hidden; padding: 34px 44px 28px;
+    display: flex; flex-direction: column; gap: 10px; justify-content: space-between;
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(56, 189, 248, .20), transparent 62%),
+      radial-gradient(700px 450px at 2% 110%, rgba(167, 139, 250, .15), transparent 62%),
+      radial-gradient(600px 420px at 74% 112%, rgba(251, 191, 36, .09), transparent 62%),
+      linear-gradient(135deg, #040a15 0%, #071224 48%, #0a1a31 100%);
+  }
+  .poster::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(125,211,252,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.95), rgba(0,0,0,.1) 86%);
+  }
+  .poster::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--violet), var(--cyan) 36%, var(--amber) 76%, transparent); }
+  .poster > * { position: relative; z-index: 2; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: 2.8px; text-transform: uppercase; color: #7e99b9; margin-bottom: 7px; }
+  .brand b { color: var(--ice); }
+  .head h1 { font-size: 42px; font-weight: 900; letter-spacing: -1.7px; line-height: 1.02; }
+  .head h1 span { color: var(--ice); }
+  .head p { margin-top: 5px; font-size: 15px; color: #9fb6d0; }
+  .stamp { flex-shrink: 0; text-align: right; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(8, 21, 41, .62); }
+  .stamp b { display: block; font-size: 12px; font-weight: 900; letter-spacing: 1.6px; color: var(--violet); }
+  .stamp span { font-size: 10.5px; color: #7e97b4; letter-spacing: .5px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { padding: 12px 16px; border-radius: 15px; background: linear-gradient(160deg, rgba(18, 40, 72, .86), rgba(8, 19, 38, .74)); border: 1px solid var(--line); display: flex; align-items: center; gap: 13px; }
+  .stat .ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: #05101e; background: linear-gradient(135deg, var(--ice), var(--cyan)); }
+  .stat:nth-child(2) .ico { background: linear-gradient(135deg, #ddd6fe, var(--violet)); }
+  .stat:nth-child(3) .ico { background: linear-gradient(135deg, #fde68a, var(--amber)); }
+  .stat:nth-child(4) .ico { background: linear-gradient(135deg, #a7f3d0, var(--green)); }
+  .stat b { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.4px; line-height: 1.05; color: #f6faff; }
+  .stat span { display: block; font-size: 10.5px; color: #93aac6; margin-top: 2px; line-height: 1.25; }
+  .inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+  .input { padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(125, 211, 252, .18); background: rgba(7, 20, 39, .62); display: flex; align-items: center; gap: 8px; font-size: 11px; color: #b3c8de; }
+  .input i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); flex-shrink: 0; }
+  .input b { color: #eaf6ff; }
+  .arch { display: grid; grid-template-columns: 390px 1fr; gap: 15px; align-items: stretch; }
+  .core { padding: 14px 17px 13px; border-radius: 18px; background: linear-gradient(168deg, rgba(24, 51, 89, .88), rgba(7, 19, 37, .9)); border: 1px solid rgba(125, 211, 252, .31); display: flex; flex-direction: column; }
+  .core .ctitle { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ice); margin-bottom: 9px; }
+  .core .ctitle i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .pipe { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .pstep { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: rgba(4, 14, 29, .48); border: 1px solid rgba(148, 163, 184, .10); }
+  .pstep .n { width: 19px; height: 19px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; color: #06111f; background: var(--ice); }
+  .pstep b { display: block; font-size: 11.3px; color: #e7f4ff; margin-bottom: 1px; }
+  .pstep span { display: block; font-size: 10px; line-height: 1.28; color: #8fa8c4; }
+  .core .policy { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(52, 211, 153, .07); border: 1px solid rgba(52, 211, 153, .21); font-size: 10.5px; color: #b7e8d8; line-height: 1.35; }
+  .core .policy b { color: #e9fff8; }
+  .agents-area { display: flex; flex-direction: column; gap: 8px; }
+  .router { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 14px; border-radius: 12px; background: linear-gradient(90deg, rgba(56, 189, 248, .17), rgba(167, 139, 250, .12)); border: 1px solid rgba(125, 211, 252, .29); }
+  .router b { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #e2f6ff; }
+  .router span { font-size: 10.5px; color: #a0b9d3; text-align: right; }
+  .group-label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; color: #8ca9c8; margin: 1px 1px 0; }
+  .group-label .tag { font-size: 9px; letter-spacing: .8px; padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, .25); background: rgba(56, 189, 248, .09); color: var(--ice); }
+  .group-label .tag.purple { border-color: rgba(167, 139, 250, .28); background: rgba(167, 139, 250, .10); color: #c9b8ff; }
+  .agents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .agent { padding: 10px 12px; border-radius: 11px; background: linear-gradient(160deg, rgba(16, 36, 64, .8), rgba(8, 20, 38, .78)); border: 1px solid rgba(125, 211, 252, .17); }
+  .agent b { display: block; font-size: 12px; color: #eef7ff; margin-bottom: 2px; letter-spacing: -.1px; }
+  .agent span { display: block; font-size: 10px; line-height: 1.3; color: #92aac5; }
+  .agent.internal { background: linear-gradient(160deg, rgba(34, 28, 66, .72), rgba(10, 18, 36, .8)); border-color: rgba(167, 139, 250, .21); }
+  .agent.internal b { color: #ece6ff; }
+  .internal-note { font-size: 9.8px; color: #8c84ae; margin-top: -3px; }
+  .outputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+  .out { padding: 10px 12px; border-radius: 13px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(15, 34, 61, .78), rgba(7, 17, 34, .7)); }
+  .out h3 { font-size: 11.5px; font-weight: 900; letter-spacing: .6px; color: #eaf6ff; margin-bottom: 3px; }
+  .out h3 em { font-style: normal; color: var(--ice); }
+  .out p { font-size: 10px; line-height: 1.32; color: #91a9c4; }
+  .out.amber { border-color: rgba(251, 191, 36, .20); } .out.amber h3 em { color: var(--amber); }
+  .out.green { border-color: rgba(52, 211, 153, .19); } .out.green h3 em { color: var(--green); }
+  .out.pink { border-color: rgba(244, 114, 182, .19); } .out.pink h3 em { color: var(--pink); }
+  .chain { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 13px; border-radius: 12px; border: 1px solid rgba(125, 211, 252, .17); background: rgba(6, 18, 36, .62); font-size: 10.5px; color: #9ab1cb; line-height: 1.35; }
+  .chain b { color: #dff3ff; }
+  .chain .sep { color: #4e6787; }
+  .footer { margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 4px; border-top: 1px solid rgba(148, 163, 184, .12); font-size: 10.5px; color: #6882a2; }
+  .footer .badges { display: flex; gap: 7px; flex-wrap: wrap; }
+  .footer .badge { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(125, 211, 252, .17); background: rgba(8, 21, 41, .5); color: #a8c2dd; font-weight: 700; }
+  .footer b { color: var(--ice); }
+  @media print { body { background: #040a15; } .poster { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header class="head">
+    <div>
+      <div class="brand"><b>CHIÑO AI</b> · CHESS AI AGENCY · INFOGRAFÍA 02</div>
+      <h1>Equipo de agentes: <span>un núcleo, coordinación total</span></h1>
+      <p>Arquitectura de Chiño AI: conocimiento verificado, gamificación y negocio 360 en una sola conversación.</p>
+    </div>
+    <div class="stamp">
+      <b>EQUIPO DE AGENTES</b>
+      <span>Router de intención · RAG compartido · 24/7</span>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Cifras clave del sistema">
+    <div class="stat">
+      <div class="ico">◎</div>
+      <div><b>1 núcleo RAG</b><span>compartido por UI, chat y evaluación automática</span></div>
+    </div>
+    <div class="stat">
+      <div class="ico">✦</div>
+      <div><b>12 subagentes</b><span>6 públicos + 6 de empresa con acceso por área</span></div>
+    </div>
+    <div class="stat">
+      <div class="ico">≡</div>
+      <div><b>1.419 hechos</b><span>verificados y con embeddings en Supabase</span></div>
+    </div>
+    <div class="stat">
+      <div class="ico">✓</div>
+      <div><b>17/17 experto</b><span>7/7 RAG ampliado · 6/6 recuperación · 9/9 unitarios</span></div>
+    </div>
+  </section>
+
+  <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--ice);">Entradas · una misma conversación, todos los canales</span>
+    <span style="font-size:10.5px;color:#718ba9;">Cada petición entra por el núcleo compartido antes de tocar un subagente</span>
+  </div>
+  <section class="inputs" aria-label="Canales de entrada">
+    <div class="input"><i></i><span><b>Web + landing histórica</b> · portadas y CTA al chat</span></div>
+    <div class="input"><i style="background:var(--amber);box-shadow:0 0 8px var(--amber);"></i><span><b>Chat voz / texto · PWA</b> · GL / ES / EN, 24/7</span></div>
+    <div class="input"><i style="background:var(--green);box-shadow:0 0 8px var(--green);"></i><span><b>Panel CEO 360</b> · dirección y business intelligence</span></div>
+    <div class="input"><i style="background:var(--violet);box-shadow:0 0 8px var(--violet);"></i><span><b>API · CRM · push</b> · cupones, perfiles y notificaciones</span></div>
+  </section>
+
+  <section class="arch" aria-label="Arquitectura de conocimiento y agentes">
+    <aside class="core">
+      <div class="ctitle"><i></i>Núcleo RAG compartido</div>
+      <div class="pipe">
+        <div class="pstep"><span class="n">1</span><div><b>Expansión de consulta</b><span>Reescritura y sinónimos en gallego, español e inglés.</span></div></div>
+        <div class="pstep"><span class="n">2</span><div><b>Recuperación híbrida</b><span>Vectorial (embeddings Gemini) + keyword + categoría.</span></div></div>
+        <div class="pstep"><span class="n">3</span><div><b>Rerank local / MMR</b><span>Selecciona los hechos más relevantes y diversos, sin coste LLM.</span></div></div>
+        <div class="pstep"><span class="n">4</span><div><b>Verdad + fuentes + fecha</b><span>CORE_TRUTHS, libro con página, fuente web y fecha de corte.</span></div></div>
+        <div class="pstep"><span class="n">5</span><div><b>Prompt de fuentes y citas</b><span>La respuesta solo cita fuentes que realmente utiliza.</span></div></div>
+        <div class="pstep"><span class="n">6</span><div><b>Caché LRU + embeddings</b><span>Cliente y servidor; menos latencia y menos cuota.</span></div></div>
+      </div>
+      <div class="policy"><b>Regla de oro:</b> si no hay dato verificado, se dice. Nunca se inventa un precio, un teléfono ni un dato interno.</div>
+    </aside>
+
+    <div class="agents-area">
+      <div class="router"><b>Router de intención</b><span>detecta tema + audiencia · activa un subagente · los internos solo existen con acceso de área</span></div>
+
+      <div class="group-label"><span>Agentes públicos · abonados, afición y aficionados</span><span class="tag">6 especialistas</span></div>
+      <div class="agents">
+        <div class="agent"><b>Historiador</b><span>Historia 1923–hoy, EuroCelta, récords y leyendas.</span></div>
+        <div class="agent"><b>Competición</b><span>LaLiga, Copa, Europa, clasificación y calendario.</span></div>
+        <div class="agent"><b>Plantilla &amp; Análisis</b><span>Alineaciones, cantera, As Celtas y estilo.</span></div>
+        <div class="agent"><b>Servicio al Celtista</b><span>Abonos, entradas, Tour, horarios y accesos.</span></div>
+        <div class="agent"><b>Comercial</b><span>Tienda y ofertas; máximo un cupón real con intención.</span></div>
+        <div class="agent"><b>Mentor del Desafío</b><span>Trivial, retos y explicación del dato correcto.</span></div>
+      </div>
+
+      <div class="group-label"><span>Agentes empresa · dirección, staff y partners</span><span class="tag purple">6 especialistas · acceso por área</span></div>
+      <div class="agents">
+        <div class="agent internal"><b>Dirección &amp; Negocio</b><span>KPIs, CRM, embudo y análisis directivo.</span></div>
+        <div class="agent internal"><b>Deportivo Interno</b><span>Scouting, rendimiento y análisis del rival.</span></div>
+        <div class="agent internal"><b>Personas &amp; Voluntariado</b><span>Formación, equipo humano y coordinación.</span></div>
+        <div class="agent internal"><b>Proveedores</b><span>Compras, homologación y seguimiento.</span></div>
+        <div class="agent internal"><b>Patrocinios &amp; Mecenazgo</b><span>Partners, hospitalidad y programas.</span></div>
+        <div class="agent internal"><b>Fundación RC Celta</b><span>Programas sociales, inclusión y comunidad.</span></div>
+      </div>
+      <div class="internal-note">Los agentes internos nunca inventan datos internos ni comparten información personal: trabajan solo con hechos verificados y permisos de área.</div>
+    </div>
+  </section>
+
+  <section class="outputs" aria-label="Capa de salida y soluciones">
+    <div class="out pink">
+      <h3><em>Gamificación</em> y retención</h3>
+      <p>Chino Gamer diario · rachas · XP y niveles Aficionado → Lenda · rankings · Academia · 25 recompensas.</p>
+    </div>
+    <div class="out amber">
+      <h3><em>Conversión</em> y cupones</h3>
+      <p>Oferta contextual con intención · cupones reales CHINO10, ABONO26, TOURBALAIDOS · seguimiento de clics y canjes.</p>
+    </div>
+    <div class="out green">
+      <h3><em>CEO 360</em> y CRM</h3>
+      <p>Semáforo por área · embudo · temas más preguntados · ficha 360 del usuario · segmentos exportables a CSV.</p>
+    </div>
+    <div class="out">
+      <h3><em>Confianza</em> y calidad</h3>
+      <p>Chip de fuente usada de verdad · fecha de corte · test automático contra producción · CI semanal y manual.</p>
+    </div>
+  </section>
+
+  <div class="chain">
+    <span><b>Cadena LLM con fallback:</b> Groq <span class="sep">→</span> Gemini (flash → flash-lite) <span class="sep">→</span> OpenRouter free</span>
+    <span><b>Seguridad:</b> claves solo en servidor · CSP/HSTS · roles por área · rate limiting 20/min · 300/día</span>
+    <span><b>Despliegue:</b> Vercel + Supabase · PWA · chinoaiagent.vercel.app</span>
+  </div>
+
+  <footer class="footer">
+    <span>Fuente: <b>Chiño AI</b> · chinoaiagent.vercel.app · Agente experto del RC Celta · Chess AI Agency</span>
+    <div class="badges">
+      <span class="badge">1 núcleo RAG compartido</span>
+      <span class="badge">12 subagentes</span>
+      <span class="badge">17/17 · 7/7 · 6/6 · 9/9</span>
+      <span class="badge">0 invenciones</span>
+      <span class="badge">GL · ES · EN</span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

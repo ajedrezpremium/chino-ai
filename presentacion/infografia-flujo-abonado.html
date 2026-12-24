@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Infografía 01 · Flujo del abonado · Chiño AI</title>
+<style>
+  @page { size: 1600px 1000px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cyan: #38bdf8; --ice: #7dd3fc; --amber: #fbbf24; --green: #34d399; --pink: #f472b6; --violet: #a78bfa;
+    --text: #eaf3ff; --muted: #9bb2cd; --dim: #647c9c; --line: rgba(125, 211, 252, .19);
+    --panel: rgba(15, 31, 56, .74); --panel2: rgba(8, 19, 38, .72);
+  }
+  html, body { background: #020617; }
+  body { font-family: Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .poster {
+    width: 1600px; height: 1000px; position: relative; overflow: hidden; padding: 34px 44px 28px;
+    display: flex; flex-direction: column; gap: 10px; justify-content: space-between;
+    background:
+      radial-gradient(900px 480px at 92% -12%, rgba(56, 189, 248, .20), transparent 60%),
+      radial-gradient(720px 420px at -5% 110%, rgba(251, 191, 36, .12), transparent 62%),
+      radial-gradient(520px 420px at 60% 112%, rgba(167, 139, 250, .12), transparent 64%),
+      linear-gradient(135deg, #040a15 0%, #071224 48%, #0a1a31 100%);
+  }
+  .poster::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(125,211,252,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.95), rgba(0,0,0,.1) 86%);
+  }
+  .poster::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--cyan), var(--violet) 37%, var(--amber) 74%, transparent); }
+  .poster > * { position: relative; z-index: 2; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: 2.8px; text-transform: uppercase; color: #7e99b9; margin-bottom: 7px; }
+  .brand b { color: var(--ice); }
+  .head h1 { font-size: 42px; font-weight: 900; letter-spacing: -1.7px; line-height: 1.02; }
+  .head h1 span { color: var(--ice); }
+  .head p { margin-top: 5px; font-size: 15px; color: #9fb6d0; }
+  .stamp { flex-shrink: 0; text-align: right; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(8, 21, 41, .62); }
+  .stamp b { display: block; font-size: 12px; font-weight: 900; letter-spacing: 1.6px; color: var(--amber); }
+  .stamp span { font-size: 10.5px; color: #7e97b4; letter-spacing: .5px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr 1.12fr; gap: 12px; }
+  .stat { padding: 14px 17px; border-radius: 17px; background: linear-gradient(160deg, rgba(18, 40, 72, .88), rgba(8, 19, 38, .76)); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .stat::after { content: ""; position: absolute; right: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, .16), transparent 68%); }
+  .stat .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ice); margin-bottom: 4px; }
+  .stat .num { font-size: 46px; font-weight: 900; letter-spacing: -2px; line-height: .96; }
+  .num-cyan { background: linear-gradient(135deg, #e0f7ff, #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .num-amber { background: linear-gradient(135deg, #fff4cc, #fbbf24); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .num-green { background: linear-gradient(135deg, #d1fae5, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .txt { margin-top: 4px; font-size: 11px; color: #95acc7; line-height: 1.3; }
+  .stat.insight { border-color: rgba(251, 191, 36, .27); background: linear-gradient(160deg, rgba(47, 38, 20, .58), rgba(9, 20, 37, .78)); display: flex; flex-direction: column; justify-content: center; }
+  .stat.insight .lbl { color: var(--amber); }
+  .stat.insight p { font-size: 13px; color: #d5e2f0; line-height: 1.38; }
+  .stat.insight p b { color: #fff2cc; }
+  .section-label { display: flex; justify-content: space-between; align-items: center; margin-top: 1px; }
+  .section-label .t { font-size: 11px; font-weight: 900; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ice); }
+  .section-label .s { font-size: 10.5px; color: #718ba9; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 17px; }
+  .step { position: relative; padding: 14px 15px 13px; border-radius: 17px; border: 1px solid var(--line); background: linear-gradient(165deg, rgba(18, 40, 72, .86), rgba(8, 19, 38, .78)); display: flex; flex-direction: column; min-height: 310px; box-shadow: 0 14px 30px rgba(0,0,0,.2); }
+  .step::before { content: ""; position: absolute; left: 15px; right: 15px; top: 0; height: 2px; border-radius: 0 0 3px 3px; background: var(--acc, var(--cyan)); opacity: .85; }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 900; color: var(--ice); z-index: 5; text-shadow: 0 0 14px rgba(56, 189, 248, .65); }
+  .step:nth-child(1) { --acc: var(--cyan); } .step:nth-child(2) { --acc: var(--amber); } .step:nth-child(3) { --acc: var(--green); } .step:nth-child(4) { --acc: var(--pink); } .step:nth-child(5) { --acc: var(--violet); }
+  .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .step-no { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #819bb9; }
+  .step-ico { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #05101e; background: var(--acc); }
+  .step h2 { font-size: 19px; line-height: 1.1; letter-spacing: -.3px; color: #f4f9ff; margin-bottom: 7px; }
+  .step p { font-size: 12.3px; line-height: 1.43; color: #a6bcd4; }
+  .kv { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .kv .row { padding: 8px 10px; border-radius: 9px; background: rgba(4, 14, 28, .46); border: 1px solid rgba(148, 163, 184, .11); font-size: 10px; line-height: 1.3; color: #96aec8; }
+  .kv .row b { display: block; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--acc); margin-bottom: 2px; }
+  .kv .row.gam { border-color: color-mix(in srgb, var(--acc) 24%, transparent); }
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lane { border-radius: 17px; padding: 13px 16px 12px; background: linear-gradient(160deg, rgba(15, 33, 60, .84), rgba(7, 17, 34, .76)); border: 1px solid var(--line); position: relative; overflow: hidden; min-height: 178px; }
+  .lane::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--lc, var(--cyan)); }
+  .lane.amber { --lc: var(--amber); border-color: rgba(251, 191, 36, .19); }
+  .lane.cyan { --lc: var(--cyan); }
+  .lane.green { --lc: var(--green); border-color: rgba(52, 211, 153, .18); }
+  .lane-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .lane-head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lc); box-shadow: 0 0 10px var(--lc); }
+  .lane-head h3 { font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--lc); }
+  .lane ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; margin-bottom: 7px; }
+  .lane li { font-size: 11px; color: #a9bed6; line-height: 1.32; padding-left: 11px; position: relative; }
+  .lane li::before { content: ""; position: absolute; left: 0; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--lc); opacity: .8; }
+  .lane .agents-line { font-size: 10.5px; color: #c9dcef; line-height: 1.35; padding: 6px 8px; border-radius: 8px; background: rgba(5, 15, 30, .45); border: 1px solid rgba(148, 163, 184, .1); margin-top: 4px; }
+  .lane .agents-line b { color: var(--lc); font-weight: 800; }
+  .lane .data-line { margin-top: 6px; font-size: 10px; color: #7f98b6; }
+  .lane .data-line b { color: #b7cde5; }
+  .footer { margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, .12); font-size: 10.5px; color: #6882a2; }
+  .footer .badges { display: flex; gap: 7px; flex-wrap: wrap; }
+  .footer .badge { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(125, 211, 252, .17); background: rgba(8, 21, 41, .5); color: #a8c2dd; font-weight: 700; }
+  .footer b { color: var(--ice); }
+  @media print { body { background: #040a15; } .poster { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header class="head">
+    <div>
+      <div class="brand"><b>CHIÑO AI</b> · CHESS AI AGENCY · INFOGRAFÍA 01</div>
+      <h1>Flujo del abonado: <span>de la duda a la acción</span></h1>
+      <p>Proceso administrativo, técnico y comercial coordinado con el equipo de agentes · gamificación de principio a fin.</p>
+    </div>
+    <div class="stamp">
+      <b>RCCELTA · ABONADO</b>
+      <span>Viaje 360 · GL / ES / EN · 24/7</span>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Datos clave de la comunidad celeste">
+    <div class="stat">
+      <div class="lbl">Comunidad que sostiene el club</div>
+      <div class="num num-cyan">23.000</div>
+      <div class="txt">socios y abonados del RC Celta.</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Demanda latente</div>
+      <div class="num num-amber">13.000</div>
+      <div class="txt">personas en lista de espera por entrar.</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Alcance social</div>
+      <div class="num num-green">+5M</div>
+      <div class="txt">seguidores en redes sociales del club.</div>
+    </div>
+    <div class="stat insight">
+      <div class="lbl">La oportunidad</div>
+      <p>Una comunidad gigante ya está esperando respuesta. <b>Chiño AI la convierte en atención 24/7, hábito semanal y negocio medible.</b></p>
+    </div>
+  </section>
+
+  <div class="section-label">
+    <span class="t">El viaje · 5 etapas coordinadas</span>
+    <span class="s">Cada etapa retroalimenta la siguiente: datos + gamificación + conocimiento verificado</span>
+  </div>
+
+  <section class="flow" aria-label="Flujo del abonado en cinco etapas">
+    <article class="step">
+      <div class="step-top"><span class="step-no">01 · Entrada</span><span class="step-ico">1</span></div>
+      <h2>Descubre y vuelve</h2>
+      <p>Web, PWA instalable, QR, redes sociales o notificación push. La portada histórica conecta con el Celta y el botón <strong>“Hablar con Chiño”</strong> abre la conversación.</p>
+      <div class="kv">
+        <div class="row"><b>Touchpoint</b>Omnicanal · disponible 24/7 · GL / ES / EN</div>
+        <div class="row gam"><b>Gamificación</b>Reto diario visible · racha · notificaciones</div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-top"><span class="step-no">02 · Necesidad</span><span class="step-ico">2</span></div>
+      <h2>Cuenta su necesidad</h2>
+      <p>Lenguaje natural: abono o incidencia; historia, rival o plantilla; tour, tienda o entrada. Chiño detecta tema e intención sin formularios rígidos.</p>
+      <div class="kv">
+        <div class="row"><b>3 procesos</b>Administrativo · Técnico · Comercial</div>
+        <div class="row gam"><b>Gamificación</b>Preguntar suma XP · Academia · retos</div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-top"><span class="step-no">03 · Respuesta</span><span class="step-ico">3</span></div>
+      <h2>Chiño responde</h2>
+      <p>Router de intención → subagente especialista → RAG híbrido (vector + keyword + categoría) → rerank local → fuentes con fecha y verificación anti-alucinación.</p>
+      <div class="kv">
+        <div class="row"><b>Confianza</b>Respuesta citada · chip de fuente real · si no lo sabe, lo dice</div>
+        <div class="row gam"><b>Gamificación</b>Explicación del dato · refuerzo de conocimiento</div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-top"><span class="step-no">04 · Hábito</span><span class="step-ico">4</span></div>
+      <h2>Gamificación guía</h2>
+      <p>XP por conversar y acertar; niveles de Aficionado a Lenda; rachas, rankings, insignias, Academia y 25 recompensas canjeables por puntos.</p>
+      <div class="kv">
+        <div class="row"><b>Engagement</b>Chino Gamer · rankings · Academia · cupones</div>
+        <div class="row gam"><b>Gamificación</b>Bucle: pregunta → aprende → juega → gana → vuelve</div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="step-top"><span class="step-no">05 · Acción</span><span class="step-ico">5</span></div>
+      <h2>Actúa y vuelve</h2>
+      <p>Enlace oficial, cupón canjeable, visita, compra o renovación. CRM 360 y CEO 360 registran el interés, el tema y la conversión para seguir acompañando.</p>
+      <div class="kv">
+        <div class="row"><b>Conversión</b>Oferta → clic → cupón · atribución real</div>
+        <div class="row gam"><b>Retorno</b>Cada acción suma XP y devuelve al abonado al ecosistema</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="lanes" aria-label="Procesos administrativo, técnico y comercial">
+    <article class="lane amber">
+      <div class="lane-head"><span class="dot"></span><h3>Administrativo</h3></div>
+      <ul>
+        <li>Abonos y renovaciones</li>
+        <li>Ventana de renovación</li>
+        <li>Pagos e incidencias</li>
+        <li>Carnet y accesos</li>
+        <li>Horarios y cómo llegar</li>
+        <li>Atención en 3 idiomas</li>
+      </ul>
+      <div class="agents-line"><b>Agentes:</b> Servicio al Celtista + router de intención → RAG de servicios y hechos verificados.</div>
+      <div class="data-line"><b>Dato que deja:</b> tema consultado · intención · cupón aplicado · clic en canal oficial.</div>
+    </article>
+
+    <article class="lane cyan">
+      <div class="lane-head"><span class="dot"></span><h3>Técnico · Conocimiento</h3></div>
+      <ul>
+        <li>Historia 1923–hoy</li>
+        <li>EuroCelta 1996–2004</li>
+        <li>LaLiga, Copa y Europa</li>
+        <li>Plantilla y cantera</li>
+        <li>As Celtas y A Madroa</li>
+        <li>Análisis y leyendas</li>
+      </ul>
+      <div class="agents-line"><b>Agentes:</b> Historiador · Competición · Plantilla &amp; Análisis · Mentor del Desafío.</div>
+      <div class="data-line"><b>Dato que deja:</b> fuentes usadas · temas frecuentes · precisión del test de experto.</div>
+    </article>
+
+    <article class="lane green">
+      <div class="lane-head"><span class="dot"></span><h3>Comercial</h3></div>
+      <ul>
+        <li>Tour Abanca Balaídos</li>
+        <li>Tienda oficial</li>
+        <li>Entradas y experiencias</li>
+        <li>Ofertas contextuales</li>
+        <li>Cupones reclamables</li>
+        <li>Patrocinios y hospitality</li>
+      </ul>
+      <div class="agents-line"><b>Agentes:</b> Comercial + Servicio al Celtista + Dirección &amp; Negocio (CEO 360).</div>
+      <div class="data-line"><b>Dato que deja:</b> oferta mostrada → clic → cupón reclamado · segmento CRM.</div>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <span>Fuente: <b>Chiño AI</b> · chinoaiagent.vercel.app · Agente experto del RC Celta · Chess AI Agency</span>
+    <div class="badges">
+      <span class="badge">1.419 hechos verificados</span>
+      <span class="badge">17/17 test de experto</span>
+      <span class="badge">7/7 RAG ampliado</span>
+      <span class="badge">RAG híbrido + citas</span>
+      <span class="badge">Gamificación + CEO 360</span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
