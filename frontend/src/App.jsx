@@ -878,10 +878,10 @@ export default function App() {
               <div className="flex gap-2 justify-center flex-wrap mt-2">
                 <a href="https://www.rccelta.es" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Web</a>
                 <a href="https://www.tiktok.com/@rccelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">TikTok</a>
-                <a href="https://www.facebook.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Facebook</a>
-                <a href="https://www.instagram.com/rcelta/" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Instagram</a>
-                <a href="https://x.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">X</a>
-                <a href="https://www.youtube.com/@RealClubCeltadeVigo" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">YouTube</a>
+                <a href="https://www.facebook.com/rccelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Facebook</a>
+                <a href="https://www.instagram.com/rccelta/" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Instagram</a>
+                <a href="https://x.com/rccelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">X</a>
+                <a href="https://www.youtube.com/user/RealClubCeltadeVigo" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">YouTube</a>
               </div>
 
               {/* Copyright y legal */}
