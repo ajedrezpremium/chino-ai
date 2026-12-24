@@ -1,5 +1,12 @@
 > **Estándar CAA-WSM v1.0 (20-12-2026).** Este proyecto sigue el modelo de seguridad web agéntica de CHESS AI AGENCY: [`../CHESS AI AGENCY/chessaiagency_security_web.md`](../CHESS AI AGENCY/chessaiagency_security_web.md). Cabeceras aplicadas el 20-12-2026 en `vercel.json` y `frontend/vercel.json`: HSTS `max-age=63072000; includeSubDomains; preload` (actualizado), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` y CSP conservada. Inventario de agentes, responsables, matriz P0/P1/P2 y contactos de incidentes: enlace al estándar.
 
+## Actualización P0 (21-12-2026) — hardening aplicado en código
+
+- `frontend/api/chat.js`: kill switch (`CHINO_AI_DISABLED`), rate limit por IP (por minuto y por día, configurable con `CHINO_AI_RATE_PER_MIN` / `CHINO_AI_RATE_PER_DAY`), validación de origen, límite de tamaño de mensajes y tope de `max_tokens` ya existentes conservados.
+- `frontend/api/embeddings.js`: kill switch (`CHINO_AI_DISABLED`) y rate limit por minuto/día.
+- Runbook de rotación de secretos: `docs/SECRET_ROTATION_RUNBOOK.md`.
+- **Sigue pendiente (manual/operativo):** rotar contraseña DB Supabase y `OPENROUTER_API_KEY` (historial público), actualizar Vercel env, activar 2FA y fijar límites de gasto en proveedores.
+
 ---
 
 # 🛡️ Seguridad · Chiño AI
