@@ -870,43 +870,29 @@ export default function App() {
             <p className="text-center text-[10px] text-slate-500 mt-2">{t('app.footer')}</p>
               {/* Sede y datos del club */}
               <div className="text-center text-[10px] text-slate-400 mb-2">
-                <p className="font-bold text-white">Estadio Municipal de Balaídos</p>
-                <p className="text-slate-500">Av. del Rogativa, s/n - 36208 Vigo (Pontevedra)</p>
+                <p className="font-bold text-white">Estadio Municipal de Abanca Balaídos</p>
+                <p className="text-slate-500">Av. de Balaídos, s/n - 36210 Vigo (Pontevedra)</p>
               </div>
-              
+
               {/* Redes Sociales */}
               <div className="flex gap-2 justify-center flex-wrap mt-2">
-                <a href="https://www.rccelta.es" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                  web
-                </a>
-                <a href="https://www.tiktok.com/@rccelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                  tiktok
-                </a>
-                <a href="https://www.facebook.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                  facebook
-                </a>
-                <a href="https://www.instagram.com/rcelta/" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                  instagram
-                </a>
-                <a href="https://x.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                  x
-                </a>
+                <a href="https://www.rccelta.es" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Web</a>
+                <a href="https://www.tiktok.com/@rccelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">TikTok</a>
+                <a href="https://www.facebook.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Facebook</a>
+                <a href="https://www.instagram.com/rcelta/" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Instagram</a>
+                <a href="https://x.com/RCelta" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">X</a>
+                <a href="https://www.youtube.com/@RealClubCeltadeVigo" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">YouTube</a>
               </div>
-              
-              {/* Copyright y política */}
+
+              {/* Copyright y legal */}
               <div className="text-center mt-3">
-                <p className="text-[10px] text-slate-500">
-                  © 2026 Chiño AI · Real Club Celta de Vigo
-                </p>
-                <div className="mt-1 flex gap-2">
-                  <a href="/politica-cookies" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                    Política de cookies
-                  </a>
-                  <a href="/legal" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">
-                    Legal
-                  </a>
+                <p className="text-[10px] text-slate-500">© 2026 Chiño AI · Real Club Celta de Vigo</p>
+                <div className="mt-1 flex gap-2 justify-center">
+                  <a href="/politica-cookies" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Política de cookies</a>
+                  <a href="/legal" target="_blank" rel="noopener" className="text-slate-400 hover:text-white transition-colors text-[10px]">Legal</a>
                 </div>
               </div>
+          </footer>
         </>
       )}
 
