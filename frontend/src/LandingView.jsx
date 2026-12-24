@@ -11,7 +11,6 @@ const moments = [
   { img: '/covers/ascenso' },
   { img: '/covers/europa-2025' },
 ]
-
 const COVER_WIDTHS = [960, 1920, 2560]
 const coverSrcSet = (base) => COVER_WIDTHS.map(w => `${base}-${w}.webp ${w}w`).join(', ')
 
@@ -35,7 +34,7 @@ export default function LandingView({ agentGender, onEnter }) {
     return () => clearInterval(t)
   }, [])
 
-  // Precargar la siguiente portada para que el cambio de slide sea instantáneo
+  // Precargar la siguiente portada para que el cambio de slide sea instantÃ¡neo
   useEffect(() => {
     const next = moments[(idx + 1) % moments.length]
     const pre = new Image()
@@ -72,7 +71,7 @@ export default function LandingView({ agentGender, onEnter }) {
               rotate: [0, 360],
             }}
             transition={{ duration: 6 + Math.random() * 8, repeat: Infinity, delay: Math.random() * 5, ease: 'easeInOut' }}>
-            ✦
+            âœ¦
           </motion.div>
         ))}
       </div>
