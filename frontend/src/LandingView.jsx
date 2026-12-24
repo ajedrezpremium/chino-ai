@@ -99,13 +99,13 @@ export default function LandingView({ agentGender, onEnter }) {
         <motion.div key={idx} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}
           className="absolute inset-0"
           style={{ transform: `translate(${mouse.x * -15}px, ${mouse.y * -15}px)` }}>
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-slate-900/40 z-10" />
+          <div className={`absolute inset-0 ${idx === 2 ? 'bg-gradient-to-b from-slate-900/70 via-slate-900/85 to-slate-900' : 'bg-gradient-to-t from-slate-900 via-slate-900/60 to-slate-900/40'} z-10`} />
           <img src={`${m.img}-1920.webp`} srcSet={coverSrcSet(m.img)} sizes="100vw" width="2560" height="1440" alt={t(`landing.${MOMENT_KEYS[idx]}_title`)} className="w-full h-full object-cover" decoding="async" fetchpriority={idx === 0 ? 'high' : 'auto'} />
         </motion.div>
       </AnimatePresence>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center z-20 p-6">
+      <div className={`flex-1 flex flex-col items-center z-20 p-6 ${idx === 2 ? 'justify-end' : 'justify-center'}`}>
         <AnimatePresence mode="wait">
           <motion.div key={idx} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -40 }} transition={{ duration: 0.6 }}
             className="text-center max-w-lg">

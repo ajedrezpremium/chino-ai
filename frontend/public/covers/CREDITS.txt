@@ -1,5 +1,6 @@
 Portada "Eurocelta 2.000 · Asalto á UEFA" (europa-2001-*.webp):
-Obra derivada de "Balaídos desierto (17001451380)" por juantiagues (Wikimedia Commons).
-Licencia: CC BY-SA 2.0 — https://creativecommons.org/licenses/by-sa/2.0/
-Fuente: https://commons.wikimedia.org/wiki/File:Bala%C3%ADdos_desierto_(17001451380).jpg
-Modificaciones: recorte 16:9, grade nocturno y tipografía propia (Eurocelta 2.000 · Asalto á UEFA · XI).
+Imagen original `Eurocelta 2000.jpg` del proyecto (foto del equipo Eurocelta 2000/01).
+Mejora ×4 con EDSR (OpenCV dnn_superres) y composición 16:9 (relleno lateral con zonas borrosas).
+Licencia: uso interno del proyecto (misma procedencia que la imagen original).
+Fuente: frontend/public/Eurocelta 2000.jpg
+Modificaciones: mejora ×4 con EDSR, reescalado a 1440 de altura y relleno lateral con zonas borrosas.
