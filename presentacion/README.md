@@ -6,7 +6,7 @@ Edición 24 de diciembre de 2026, actualizada tras la demo y la evaluación comp
 
 - `pitch-deck.html` — deck de 14 diapositivas (1280×720, listo para imprimir a PDF).
 - `pitch-deck.pdf` — exportación PDF del deck.
-- `infografia-flujo-abonado.html` / `.png` — infografía 01: flujo del abonado (administrativo, técnico y comercial), gamificación y datos de comunidad (23.000 socios, 13.000 lista de espera, +5M seguidores RRSS).
+- `infografia-flujo-abonado.html` / `.png` — infografía 01: flujo del abonado (administrativo, técnico y comercial), gamificación y datos de comunidad (23.000 socios, 13.000 lista de espera, +10M seguidores RRSS).
 - `infografia-equipo-agentes.html` / `.png` — infografía 02: núcleo RAG compartido, router de intención, 6 agentes públicos y 6 de empresa en coordinación.
 - `index.html` — galería de acceso a todos los recursos.
 
@@ -23,7 +23,7 @@ $root = Join-Path $base 'presentacion'
 
 ## Datos y fuentes usados
 
-- 23.000 socios, 13.000 en lista de espera y +5M seguidores RRSS: datos destacados para el pitch.
+- 23.000 socios, 13.000 en lista de espera y +10M seguidores RRSS: datos destacados para el pitch.
 - 1.419 hechos verificados con embeddings en Supabase (`knowledge_facts`, comprobado el 24-dic-2026).
 - Test de Experto 17/17, RAG ampliado 7/7, recuperación de contexto 6/6, tests unitarios 9/9, 24/24 respuestas con `gemini-3.5-flash-lite` y 0 errores de embeddings: `eval/eval_resultados_2026-12-23_prod.md`.
 - Gamificación: 10 preguntas / 15 s (`frontend/src/ChinoGamer.jsx`), niveles Aficionado → Lenda y 25 recompensas (`frontend/src/XpBar.jsx`, `frontend/src/RewardsView.jsx`).
