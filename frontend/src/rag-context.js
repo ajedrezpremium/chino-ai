@@ -59,7 +59,7 @@ export const CAT_MAP = {
   plantilla: ['plantilla', 'xogador', 'jugador', 'fichaxe', 'fichaje', 'contrato', 'cesion', 'mercado', 'canteira', 'cantera'],
   xogadores: ['porteiro', 'portero', 'goleador', 'zamora', 'gol', 'goles', 'mejor', 'mellor', 'partidos', 'aspas', 'mostovoi'],
   liga: ['liga', 'clasificacion', 'tabla', 'posicion', 'puesto', 'puntos', 'lider', 'jornada', 'descenso', 'ascenso'],
-  servicios: ['abono', 'abonado', 'renovar', 'renovacion', 'carnet', 'entrada', 'entradas', 'taquilla', 'precio', 'cuesta', 'cuestan', 'horario', 'portal', 'tienda'],
+  servicios: ['abono', 'abonado', 'renovar', 'renovacion', 'carnet', 'entrada', 'entradas', 'taquilla', 'precio', 'cuesta', 'cuestan', 'horario', 'alojamiento', 'store', 'sponsors', 'museum', 'membership', 'tour', 'historia', 'legends', 'galeria', 'noticias', 'resultados', 'calendario']
 }
 
 export const STOP_WORDS = new Set(['que', 'el', 'la', 'los', 'las', 'un', 'una', 'del', 'en', 'por', 'con', 'para', 'es', 'se', 'su', 'al', 'lo', 'como', 'mas', 'pero', 'sus', 'le', 'ya', 'este', 'entre', 'todo', 'esta', 'sin', 'era', 'muy', 'cual', 'quien', 'a', 'e', 'i', 'o', 'u', 'the', 'of', 'and', 'to', 'in', 'is', 'it', 'for', 'on', 'with', 'as', 'at', 'from', 'or', 'an', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'has', 'are', 'have', 'been', 'would', 'could', 'should', 'what', 'when', 'where', 'why', 'how', 'which', 'that', 'this', 'these', 'those', 'do', 'does', 'did'])
