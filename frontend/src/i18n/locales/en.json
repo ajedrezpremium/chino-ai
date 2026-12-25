@@ -274,7 +274,7 @@
     "coupons_hint": "Codes issued by the agent. Create them in Supabase → promo_codes.",
     "claimed": "claimed",
     "quote": "\"The first AI agent in football history\"",
-    "footer": "Chiño AI © 2026 · Ready to launch"
+    "footer": "Ready to launch"
   },
   "coupon": {
     "title": "Chiño Coupon",

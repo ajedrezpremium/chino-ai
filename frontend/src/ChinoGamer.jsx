@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { awardXp } from './XpBar'
 import { chatComplete } from './ai-models'
+import SiteFooter from './SiteFooter'
 
 const playSound = (type) => {
   try {
@@ -321,6 +322,7 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
             </motion.div>
           )}
         </div>
+        <SiteFooter className="mt-6 max-w-lg mx-auto" />
       </main>
     )
   }
@@ -371,6 +373,7 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
             </motion.div>
           )}
         </AnimatePresence>
+        <SiteFooter className="mt-6 max-w-lg mx-auto" />
       </main>
     )
   }
@@ -384,7 +387,8 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
     else if (percent >= 40) grade = t('gamer.grade_promise')
 
     return (
-      <main className="flex-1 overflow-y-auto p-6 z-10 flex items-center justify-center">
+      <main className="flex-1 overflow-y-auto p-6 z-10">
+        <div className="min-h-full flex items-center justify-center">
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           className="bg-slate-800/80 border-2 border-yellow-500/40 rounded-2xl p-8 text-center max-w-md w-full">
           <Trophy size={72} className="text-yellow-400 mx-auto mb-2" />
@@ -414,6 +418,8 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
             <RefreshCw size={16} className="inline mr-2" />{t('gamer.play_again').toUpperCase()}
           </button>
         </motion.div>
+        </div>
+        <SiteFooter className="mt-6 max-w-md mx-auto" />
       </main>
     )
   }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TrendingUp, Users, MessageSquare, Eye, Ticket, MousePointerClick, Filter, Tags, HeartHandshake, Search, Download, X, Flame, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SiteFooter from './SiteFooter'
 
 const STOPWORDS = new Set([
   'para', 'como', 'pero', 'este', 'esta', 'estos', 'estas', 'entre', 'cuando', 'donde', 'porque', 'gracias', 'hola', 'tengo', 'tiene', 'tienen', 'quiero', 'quieres', 'puedes', 'puedo', 'hacer', 'haces', 'saber', 'mucho', 'mucha', 'esto', 'eso', 'otra', 'otro', 'cada', 'todos', 'todas', 'algo', 'alguien', 'siempre', 'nunca', 'ahora', 'despues', 'antes', 'sobre', 'contra', 'desde', 'hasta', 'durante', 'celta', 'chiño', 'vigo', 'balaidos', 'futbol', 'fútbol', 'equipo', 'partido', 'partidos',
@@ -484,6 +485,8 @@ export default function BusinessView({ supabase, onClose }) {
           <p className="text-sm text-blue-200 font-semibold mb-1">{t('business.quote')}</p>
           <p className="text-xs text-slate-400">{t('business.footer')}</p>
         </div>
+
+        <SiteFooter />
       </div>
     </div>
   )

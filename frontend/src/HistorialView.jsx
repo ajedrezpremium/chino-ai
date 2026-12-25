@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { ArrowLeft, History, Table2, Swords, ExternalLink, Search, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import MatchesView from './MatchesView'
+import SiteFooter from './SiteFooter'
 import { LIGA_TEAMS_2526, LIGA_2526_NOTES, LIGA_2627_SNAPSHOT, LIGA_LIVE_LINKS } from './liga-data'
 
 const zoneStyles = {
@@ -196,6 +197,7 @@ export default function HistorialView({ supabase, onClose }) {
             <LeagueTable supabase={supabase} />
           </div>
         </div>
+        <SiteFooter className="mt-4 lg:mt-2" />
       </div>
     </main>
   )

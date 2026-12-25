@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ShoppingBag, Ticket, Star, MapPin, Building2, CreditCard, ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SiteFooter from './SiteFooter'
 
 // Fallback estático (histórico) si la BD canónica ofertas_celta no responde.
 const sections = [
@@ -217,9 +218,7 @@ export default function SectionsView({ supabase, onClose }) {
             </a>
           </motion.div>
         ))}
-        <p className="text-center text-[10px] text-slate-600 pt-2 pb-20">
-          {t('sections.footer')}
-        </p>
+        <SiteFooter />
       </div>
     </div>
   )
