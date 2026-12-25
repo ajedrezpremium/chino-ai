@@ -28,6 +28,7 @@
   },
   "landing": {
     "tagline": "The first AI agent in world football",
+    "team_cta": "Agent team",
     "cta": "Talk to Chiño",
     "subcta": "Ask him anything about Celta",
     "skip": "Skip →",

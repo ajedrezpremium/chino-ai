@@ -510,6 +510,12 @@ export default function App() {
     sessionStorage.setItem('chino_landing', 'true')
   }
 
+  const handleOpenAgents = () => {
+    setCurrentTab('agents')
+    setShowLanding(false)
+    sessionStorage.setItem('chino_landing', 'true')
+  }
+
   const handleGoLanding = () => {
     sessionStorage.removeItem('chino_landing')
     setShowLanding(true)
@@ -521,7 +527,7 @@ export default function App() {
       {showLanding ? (
         <Suspense fallback={<div className="min-h-screen bg-slate-900 flex items-center justify-center"><div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>}>
         <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-          <LandingView legends={legends} agentGender={agentGender} onEnter={handleEnterApp} />
+          <LandingView legends={legends} agentGender={agentGender} onEnter={handleEnterApp} onOpenAgents={handleOpenAgents} />
         </motion.div>
         </Suspense>
       ) : (
