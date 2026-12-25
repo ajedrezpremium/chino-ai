@@ -119,7 +119,7 @@ const TIPO_META = {
   museo: { id: 'museum', icon: <Building2 size={32} />, color: 'from-red-600 to-red-800' },
   abono: { id: 'season', icon: <Ticket size={32} />, color: 'from-yellow-500 to-amber-700' },
   tienda: { id: 'store', icon: <ShoppingBag size={32} />, color: 'from-blue-600 to-blue-800' },
-  entradas: { id: 'season', icon: <CreditCard size={32} />, color: 'from-cyan-600 to-cyan-800' },
+  entradas: { id: 'entradas', icon: <CreditCard size={32} />, color: 'from-cyan-600 to-cyan-800' },
 }
 const TIPO_ORDER = ['tour', 'museo', 'abono', 'tienda', 'entradas']
 
