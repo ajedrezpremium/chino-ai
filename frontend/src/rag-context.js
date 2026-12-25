@@ -52,6 +52,7 @@ export function answerUsesSource(answer, source, question) {
 export const CAT_MAP = {
   economia: ['presupuesto', 'presuposto', 'salario', 'dinero', 'ingreso', 'gasto', 'venta', 'traspaso', 'deuda', 'millon', 'limite', 'financi'],
   estadio: ['estadio', 'balaidos', 'aforo', 'capacidad', 'remodel', 'grada', 'afouteza', 'tour', 'visita', 'museo'],
+  sedes: ['sede', 'sedes', 'asede', 'afouteza', 'celta360', 'instalaci', 'oficina', 'headquarter', 'venue', 'location', 'address', 'direccion', 'contacto', 'contact', 'lugar', 'donde', 'onde', 'where'],
   adestradores: ['entrenador', 'adestrador', 'coach', 'tecnico', 'director'],
   presidentes: ['presidente', 'presidenta', 'directiva', 'mouriño', 'ges'],
   europa: ['europa', 'uefa', 'champions', 'europa league', 'intertoto', 'suplemento'],
@@ -61,6 +62,29 @@ export const CAT_MAP = {
   liga: ['liga', 'clasificacion', 'tabla', 'posicion', 'puesto', 'puntos', 'lider', 'jornada', 'descenso', 'ascenso'],
   servicios: ['abono', 'abonado', 'renovar', 'renovacion', 'carnet', 'entrada', 'entradas', 'taquilla', 'precio', 'cuesta', 'cuestan', 'horario', 'alojamiento', 'store', 'sponsors', 'museum', 'membership', 'tour', 'historia', 'legends', 'galeria', 'noticias', 'resultados', 'calendario']
 }
+
+// Sedes e lugares oficiais do RC Celta: fallback local citable (sempre dispoñible
+// aínda que Supabase non responda). Mesmo texto que supabase/seed_sedes_oficiales.sql.
+export const LOCAL_PLACE_FACTS = [
+  {
+    fact_text: 'Lugares oficiales del RC Celta (1 de 3): A Sede, en c/ Príncipe 44, 36202 Vigo (Pontevedra). Es un espacio oficial del club con Restaurante Silabario (reservas 986 077 363), Café A Sede, tienda oficial, Clínica RC Celta (886 160 955) y Salón Regio. Contacto, reservas y eventos: asede@rccelta.es · teléfono 986 110 900 · https://asede.rccelta.es/es/',
+    category: 'sedes', verified: true,
+    source_name: 'A Sede · RC Celta',
+    source_url: 'https://asede.rccelta.es/es/'
+  },
+  {
+    fact_text: 'Lugares oficiales del RC Celta (2 de 3): Celta · El Club, web oficial https://rccelta.es/, con el Estadio Municipal de Abanca Balaídos en Av. de Balaídos, s/n, 36210 Vigo (Pontevedra), teléfono 986 213 233, y A Madroa. Atención al Celtista: celtistas@celta.gal; Abonados: abonados@celta.gal; teléfono 986 213 230 (L-V 10:00-14:00 y 16:00-19:00). Más información: https://rccelta.es/club/instalaciones/',
+    category: 'sedes', verified: true,
+    source_name: 'Celta · El Club',
+    source_url: 'https://rccelta.es/'
+  },
+  {
+    fact_text: 'Lugares oficiales del RC Celta (3 de 3): Ciudad Deportiva Afouteza | Celta360, en Camiño do Monte do Coto, 53, 36416 Pontevedra (Mos). Es la ciudad deportiva del club y sede del proyecto Celta360. Contacto: info@celta360.gal · teléfono +34 986 110 900 · formulario en https://celta360.gal/contacto · más información en https://rccelta.es/club/instalaciones/',
+    category: 'sedes', verified: true,
+    source_name: 'Celta360 · Ciudad Deportiva Afouteza',
+    source_url: 'https://celta360.gal/contacto'
+  },
+]
 
 export const STOP_WORDS = new Set(['que', 'el', 'la', 'los', 'las', 'un', 'una', 'del', 'en', 'por', 'con', 'para', 'es', 'se', 'su', 'al', 'lo', 'como', 'mas', 'pero', 'sus', 'le', 'ya', 'este', 'entre', 'todo', 'esta', 'sin', 'era', 'muy', 'cual', 'quien', 'a', 'e', 'i', 'o', 'u', 'the', 'of', 'and', 'to', 'in', 'is', 'it', 'for', 'on', 'with', 'as', 'at', 'from', 'or', 'an', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'has', 'are', 'have', 'been', 'would', 'could', 'should', 'what', 'when', 'where', 'why', 'how', 'which', 'that', 'this', 'these', 'those', 'do', 'does', 'did'])
 
@@ -172,6 +196,8 @@ export function createFactRetriever({ supabase, getEmbedding }) {
     const expanded = expandQuery(userText)
     const t = normalizeText(userText + ' ' + expanded.extra.join(' '))
     const cats = Object.entries(CAT_MAP).filter(([_, kw]) => kw.some(k => t.includes(k))).map(([c]) => c)
+    // Lugares oficiais: fallback local citable aínda que a BD falle ou aínda non teña a categoría
+    if (cats.includes('sedes')) pushFacts(LOCAL_PLACE_FACTS)
     const words = expanded.base.filter(w => w.length > 2 && !STOP_WORDS.has(normalizeText(w)))
     const keywordTerms = [...new Set([...words, ...expanded.extra])].slice(0, 6)
 
@@ -203,7 +229,14 @@ export function createFactRetriever({ supabase, getEmbedding }) {
     }
 
     const selected = rankFacts(merged, userText, expanded.extra)
-    const sources = selectSources(selected, userText)
+    let sources = selectSources(selected, userText)
+    // Se a pregunta é sobre sedes/lugares oficiais, garante as fontes oficiais
+    // (os 3 lugares) independentemente de como estea redactada a pregunta.
+    if (cats.includes('sedes')) {
+      const placeSources = LOCAL_PLACE_FACTS.map(f => parseFactCitation(f.fact_text, f.source_name, f.source_url)).filter(Boolean)
+      const seenKeys = new Set(placeSources.map(s => s.url || `src:${s.name}`))
+      sources = [...placeSources, ...sources.filter(s => !seenKeys.has(s.url || `src:${s.name}`))].slice(0, 3)
+    }
 
     return {
       texts: selected.map(e => {

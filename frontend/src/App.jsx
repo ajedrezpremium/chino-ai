@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Briefcase, Trash2, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History } from 'lucide-react'
+import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Briefcase, Trash2, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History, Users } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import ErrorBoundary from './ErrorBoundary'
@@ -24,6 +24,7 @@ const SectionsView = lazy(() => import('./SectionsView'))
 const HistorialView = lazy(() => import('./HistorialView'))
 const ProfileView = lazy(() => import('./ProfileView'))
 const AcademyView = lazy(() => import('./AcademyView'))
+const AgentsView = lazy(() => import('./AgentsView'))
 const LandingView = lazy(() => import('./LandingView'))
 const AuthModal = lazy(() => import('./AuthModal'))
 
@@ -498,6 +499,12 @@ export default function App() {
     }
   }
 
+  const handleAskAgent = (prompt) => {
+    if (!prompt) return
+    setCurrentTab('chat')
+    handleSend(prompt)
+  }
+
   const handleEnterApp = () => {
     setShowLanding(false)
     sessionStorage.setItem('chino_landing', 'true')
@@ -563,6 +570,10 @@ export default function App() {
           <button onClick={() => setCurrentTab('sections')}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'sections' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Sparkles size={11} className="inline mr-0.5" />{t('header.seccions')}
+          </button>
+          <button onClick={() => setCurrentTab('agents')}
+            className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'agents' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+            <Users size={11} className="inline mr-0.5" />{t('header.agents', 'Equipo')}
           </button>
           {empresaAccess && (
             <button onClick={() => setCurrentTab('biz')} title="CRM · Business Intelligence"
@@ -670,6 +681,8 @@ export default function App() {
 
       {currentTab === 'profile' ? (
         <ProfileView supabase={supabase} user={user} agentGender={agentGender} setAgentGender={setAgentGender} speak={speak} theme={theme} setTheme={setTheme} onClose={(goto) => setCurrentTab(goto || 'chat')} />
+      ) : currentTab === 'agents' ? (
+        <AgentsView empresaAccess={empresaAccess} onAsk={handleAskAgent} />
       ) : currentTab === 'rankings' ? (
         <RankingsView key={`rankings-${rankingTab}`} supabase={supabase} user={user} initialTab={rankingTab} onClose={() => { setRankingTab('players'); setCurrentTab('chat') }} />
       ) : currentTab === 'historial' ? (

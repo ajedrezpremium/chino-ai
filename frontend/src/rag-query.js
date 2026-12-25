@@ -23,6 +23,8 @@ export const SYNONYMS = {
   aforo: ['capacidad', 'espectadores', 'asientos', 'capacity'],
   tour: ['visita', 'museo', 'museum', 'bstadium', 'entradas'],
   museo: ['tour', 'visita', 'museum'],
+  // sedes e instalaciones oficiais
+  sede: ['sedes', 'asede', 'afouteza', 'celta360', 'instalaciones', 'instalacions', 'oficinas', 'headquarters', 'venues', 'locations', 'address', 'direccion', 'contacto', 'contact'],
   // abonos y entradas
   abono: ['abonado', 'socio', 'carnet', 'renovar', 'renovacion', 'season ticket', 'cuota'],
   abonado: ['abono', 'socio', 'carnet', 'renovar', 'cuota'],
