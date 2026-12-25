@@ -3,8 +3,6 @@ import { motion } from 'framer-motion'
 import { Trophy, Flame, Star, Zap, MessageCircle, Target, Award, Eye, Check, ChevronRight, Gift } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getLevel, getLevelProgress, awardXp } from './XpBar'
-import SiteFooter from './SiteFooter'
-
 const LEVEL_NAMES = {
   1: { title: 'Aficionado', color: 'from-slate-500 to-slate-600', icon: '🌱', xp: 0 },
   2: { title: 'Seguidor', color: 'from-blue-500 to-blue-600', icon: '⭐', xp: 500 },
@@ -248,7 +246,6 @@ export default function AcademyView({ supabase, user, onClose, onNavigate }) {
           Academia Celtista · 10 niveis · Xuño 2026
         </p>
 
-        <SiteFooter />
       </div>
     </div>
   )

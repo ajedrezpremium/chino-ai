@@ -4,7 +4,6 @@ import { Trophy, Medal, Shield, TrendingUp, Award, Users, Eye, Gift, Flame, Star
 import { useTranslation } from 'react-i18next'
 import PlayerCard from './PlayerCard'
 import RewardsView from './RewardsView'
-import SiteFooter from './SiteFooter'
 
 const playerRankingFallback = [
   { pos: 1, name: 'Iago Aspas', role: 'Dianteiro', era: '2008-', stats: '210 goles · 450 partidos · 85 asistencias', score: 9850, badge: 'Lenda' },
@@ -364,7 +363,6 @@ export default function RankingsView({ supabase, user, onClose, initialTab = 'pl
           </p>
         )}
 
-        <SiteFooter />
       </div>
 
       <AnimatePresence>

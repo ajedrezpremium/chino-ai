@@ -3,7 +3,6 @@ import { motion } from 'framer-motion'
 import { X, Volume2, ExternalLink, LogOut, Settings, User, Trophy, ShoppingBag, Ticket, Star, Gamepad2, ChevronRight, Calendar } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { GaliciaFlag, SpainFlag, UKFlag } from './i18n/LanguageSwitcher'
-import SiteFooter from './SiteFooter'
 
 export default function ProfileView({ supabase, user, agentGender, setAgentGender, speak, theme, setTheme, onClose }) {
   const [profile, setProfile] = useState(null)
@@ -321,7 +320,6 @@ export default function ProfileView({ supabase, user, agentGender, setAgentGende
           </button>
         </motion.div>
 
-        <SiteFooter />
       </div>
     </div>
   )

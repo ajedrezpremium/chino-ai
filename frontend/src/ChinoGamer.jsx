@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { awardXp } from './XpBar'
 import { chatComplete } from './ai-models'
-import SiteFooter from './SiteFooter'
 
 const playSound = (type) => {
   try {
@@ -322,7 +321,6 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
             </motion.div>
           )}
         </div>
-        <SiteFooter className="mt-6 max-w-lg mx-auto" />
       </main>
     )
   }
@@ -373,7 +371,6 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
             </motion.div>
           )}
         </AnimatePresence>
-        <SiteFooter className="mt-6 max-w-lg mx-auto" />
       </main>
     )
   }
@@ -419,7 +416,6 @@ Make it challenging but fair. Use real facts. Never repeat questions about found
           </button>
         </motion.div>
         </div>
-        <SiteFooter className="mt-6 max-w-md mx-auto" />
       </main>
     )
   }

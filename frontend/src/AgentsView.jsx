@@ -7,7 +7,6 @@ import {
   Lock, ArrowRight, ShieldCheck,
 } from 'lucide-react'
 import { SUBAGENTS } from './agents'
-import SiteFooter from './SiteFooter'
 
 const ICONS = {
   historiador: History,
@@ -139,7 +138,6 @@ export default function AgentsView({ empresaAccess = false, onAsk }) {
           </div>
         </section>
 
-        <SiteFooter />
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Briefcase, Trash2, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History, Users } from 'lucide-react'
+import { Mic, Send, Volume2, Sparkles, Trophy, BarChart3, Trash2, Medal, LogIn, AlertTriangle, Share2, Check, Twitter, MessageCircle, Star, History, Users } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import ErrorBoundary from './ErrorBoundary'
@@ -12,10 +12,8 @@ import { routeAgent } from './agents'
 import { getCachedEmbedding, setCachedEmbedding } from './embedding-cache'
 import { answerUsesSource, createFactRetriever } from './rag-context'
 import LiveResultsBanner from './LiveResultsBanner'
-import PushNotif from './PushNotif'
 import XpBar, { awardXp } from './XpBar'
 import CouponCard from './CouponCard'
-import SiteFooter from './SiteFooter'
 
 const ChinoGamer = lazy(() => import('./ChinoGamer'))
 const BusinessView = lazy(() => import('./BusinessView'))
@@ -35,6 +33,21 @@ const supabase = createClient(
 
 // Tinta rosa para a mascota cando fala Chiña (non hai avatar feminino propio).
 const avatarTint = (gender) => gender === 'female' ? { filter: 'hue-rotate(120deg) saturate(1.6) brightness(1.25)' } : undefined
+
+// Subpáginas por hash: cada sección ten URL propia, historial e atallos.
+const TAB_ROUTES = {
+  chat: '#/chat',
+  gamer: '#/gamer',
+  rankings: '#/ranking',
+  historial: '#/historial',
+  academy: '#/academia',
+  sections: '#/secciones',
+  agents: '#/equipo',
+  profile: '#/perfil',
+  biz: '#/crm',
+}
+const ROUTE_TABS = Object.fromEntries(Object.entries(TAB_ROUTES).map(([tab, hash]) => [hash, tab]))
+const tabFromHash = () => ROUTE_TABS[window.location.hash] || null
 
 // Render mínimo de markdown nas respostas: **negrita** e `código`.
 function renderRichText(text) {
@@ -59,11 +72,11 @@ export default function App() {
   const [input, setInput] = useState('')
   const [isRecording, setIsRecording] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [currentTab, setCurrentTab] = useState('chat')
+  const [currentTab, setCurrentTabState] = useState(() => tabFromHash() || 'chat')
   const [rankingTab, setRankingTab] = useState('players')
   const [userRole, setUserRole] = useState('aficionado')
   const empresaAccess = ['admin', 'empresa', 'directivo', 'staff', 'fundacion', 'proveedor'].includes(userRole)
-  const [showLanding, setShowLanding] = useState(() => sessionStorage.getItem('chino_landing') !== 'true')
+  const [showLanding, setShowLanding] = useState(() => sessionStorage.getItem('chino_landing') !== 'true' && !tabFromHash())
   const [user, setUser] = useState(null)
   const [showAuth, setShowAuth] = useState(false)
 
@@ -74,11 +87,36 @@ export default function App() {
   const [reactions, setReactions] = useState({})
   const [reactionOpen, setReactionOpen] = useState(null)
   const [correctionText, setCorrectionText] = useState('')
-  const [voices, setVoices] = useState([])
-  const [showVoicePicker, setShowVoicePicker] = useState(false)
   const [showLangDropdown, setShowLangDropdown] = useState(false)
-  const [selectedVoiceURI, setSelectedVoiceURI] = useState(() => localStorage.getItem('chino_voice') || '')
+  const [selectedVoiceURI] = useState(() => localStorage.getItem('chino_voice') || '')
   const messagesEndRef = useRef(null)
+
+  // Navegación por subpáginas: estado + hash + botón atrás/adelante do navegador.
+  const setCurrentTab = (tab) => {
+    setCurrentTabState(tab)
+    const hash = TAB_ROUTES[tab]
+    if (hash) {
+      if (window.location.hash !== hash) window.location.hash = hash
+    } else if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search)
+    }
+  }
+
+  useEffect(() => {
+    const applyHash = () => {
+      const tab = tabFromHash()
+      if (!tab) return
+      setCurrentTabState(tab)
+      setShowLanding(false)
+      sessionStorage.setItem('chino_landing', 'true')
+    }
+    window.addEventListener('hashchange', applyHash)
+    window.addEventListener('popstate', applyHash)
+    return () => {
+      window.removeEventListener('hashchange', applyHash)
+      window.removeEventListener('popstate', applyHash)
+    }
+  }, [])
 
   const [summaryCache, setSummaryCache] = useState([])
   const [messageCount, setMessageCount] = useState(0)
@@ -118,12 +156,6 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
     })
-    const loadVoices = () => {
-      const v = window.speechSynthesis.getVoices()
-      if (v.length > 0) setVoices(v)
-    }
-    loadVoices()
-    window.speechSynthesis.addEventListener('voiceschanged', loadVoices, { once: true })
     return () => subscription?.unsubscribe()
   }, [])
 
@@ -508,6 +540,7 @@ export default function App() {
   const handleEnterApp = () => {
     setShowLanding(false)
     sessionStorage.setItem('chino_landing', 'true')
+    if (!window.location.hash) window.location.hash = TAB_ROUTES[currentTab] || '#/chat'
   }
 
   const handleOpenAgents = () => {
@@ -518,6 +551,7 @@ export default function App() {
 
   const handleGoLanding = () => {
     sessionStorage.removeItem('chino_landing')
+    window.history.pushState(null, '', window.location.pathname + window.location.search)
     setShowLanding(true)
   }
 
@@ -552,41 +586,35 @@ export default function App() {
             PRO
           </button>
         </div>
-        <div className="flex items-center gap-1 tab-scroll">
-          <button onClick={() => setCurrentTab('chat')}
+        <nav className="flex items-center gap-1 tab-scroll">
+          <a href={TAB_ROUTES.chat}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'chat' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Sparkles size={11} className="inline mr-0.5" />{t('header.chat')}
-          </button>
-          <button onClick={() => setCurrentTab('gamer')}
+          </a>
+          <a href={TAB_ROUTES.gamer}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'gamer' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Trophy size={11} className="inline mr-0.5" />{t('header.gamer')}
-          </button>
-          <button onClick={() => setCurrentTab('rankings')}
+          </a>
+          <a href={TAB_ROUTES.rankings}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'rankings' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Medal size={11} className="inline mr-0.5" />{t('header.ranking')}
-          </button>
-          <button onClick={() => setCurrentTab('historial')}
+          </a>
+          <a href={TAB_ROUTES.historial}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'historial' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <History size={11} className="inline mr-0.5" />{t('header.historial')}
-          </button>
-          <button onClick={() => setCurrentTab('academy')}
+          </a>
+          <a href={TAB_ROUTES.academy}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'academy' ? 'bg-yellow-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Star size={11} className="inline mr-0.5" />Academia
-          </button>
-          <button onClick={() => setCurrentTab('sections')}
+          </a>
+          <a href={TAB_ROUTES.sections}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'sections' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Sparkles size={11} className="inline mr-0.5" />{t('header.seccions')}
-          </button>
-          <button onClick={() => setCurrentTab('agents')}
+          </a>
+          <a href={TAB_ROUTES.agents}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'agents' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
             <Users size={11} className="inline mr-0.5" />{t('header.agents', 'Equipo')}
-          </button>
-          {empresaAccess && (
-            <button onClick={() => setCurrentTab('biz')} title="CRM · Business Intelligence"
-              className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'biz' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
-              <Briefcase size={11} className="inline mr-0.5" />CRM
-            </button>
-          )}
+          </a>
           <div className="w-px h-6 bg-slate-600 mx-1" />
           <button onClick={() => setAgentGender(g => {
               const newG = g === 'male' ? 'female' : 'male'
@@ -597,32 +625,6 @@ export default function App() {
             {agentGender === 'male' ? '👨' : '👩'}
           </button>
           <div className="w-px h-6 bg-slate-600 mx-1" />
-          <div className="relative">
-            <button onClick={() => setShowVoicePicker(!showVoicePicker)}
-              className={`p-1.5 rounded-full transition-colors ${selectedVoiceURI ? 'bg-blue-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-400'}`}>
-              <Volume2 size={13} />
-            </button>
-            {showVoicePicker && (
-              <div className="absolute right-0 top-full mt-2 w-64 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-50 max-h-64 overflow-y-auto">
-                <div className="p-2 border-b border-slate-700">
-                  <p className="text-[10px] text-slate-400 font-bold">{t('voice.manual')}</p>
-                </div>
-                <button onClick={() => { setSelectedVoiceURI(''); setShowVoicePicker(false); localStorage.removeItem('chino_voice') }}
-                  className={`w-full text-left text-xs px-3 py-2 hover:bg-slate-700 transition-colors ${!selectedVoiceURI ? 'text-blue-400 bg-slate-700/50' : 'text-slate-300'}`}>
-                  {t('voice.auto_detect')}
-                </button>
-                {voices.filter(v => v.lang.startsWith('es') || v.lang.startsWith('gl') || v.lang.startsWith('en')).map(v => (
-                  <button key={v.voiceURI} onClick={() => { setSelectedVoiceURI(v.voiceURI); setShowVoicePicker(false); localStorage.setItem('chino_voice', v.voiceURI) }}
-                    className={`w-full text-left text-xs px-3 py-2 hover:bg-slate-700 transition-colors flex items-center gap-2 ${selectedVoiceURI === v.voiceURI ? 'text-blue-400 bg-slate-700/50' : 'text-slate-300'}`}>
-                    <span>{v.lang.startsWith('es') ? '🇪🇸' : v.lang.startsWith('gl') ? '🇪🇸' : '🇬🇧'}</span>
-                    <span className="flex-1 truncate">{v.name}</span>
-                    <span className="text-[9px] text-slate-500">{v.lang}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <PushNotif supabase={supabase} user={user} />
           {user && <XpBar supabase={supabase} user={user} compact onLevelUp={(lvl, title) => {
             setLevelUpMsg({ level: lvl, title: title || t(`academy.levels.${lvl}`, `Level ${lvl}`) })
             setTimeout(() => setLevelUpMsg(null), 5000)
@@ -682,7 +684,7 @@ export default function App() {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </nav>
       </header>
 
       {currentTab === 'profile' ? (
@@ -859,7 +861,6 @@ export default function App() {
               </motion.div>
             )}
             <div ref={messagesEndRef} />
-            <SiteFooter />
           </main>
 
           {currentTab === 'chat' && (
