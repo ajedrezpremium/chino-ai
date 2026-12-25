@@ -1,4 +1,4 @@
-Portada "Eurocelta 2.000 · Asalto á UEFA" (europa-2001-*.webp):
+Portada "Eurocelta 2.000 · Asalto á UEFA" (eurocelta-2000-*.webp):
 Imagen original `Eurocelta 2000.jpg` del proyecto (foto del equipo Eurocelta 2000/01).
 Mejora ×4 con EDSR (OpenCV dnn_superres) y composición 16:9 (relleno lateral con zonas borrosas).
 Licencia: uso interno del proyecto (misma procedencia que la imagen original).

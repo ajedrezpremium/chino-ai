@@ -7,7 +7,7 @@ import { MessageCircle, Users } from 'lucide-react'
 const moments = [
   { img: '/covers/mostovoi' },
   { img: '/covers/aspas' },
-  { img: '/covers/europa-2001' },
+  { img: '/covers/eurocelta-2000' },
   { img: '/covers/ascenso' },
   { img: '/covers/europa-2025' },
 ]
