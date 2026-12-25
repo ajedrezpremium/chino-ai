@@ -570,7 +570,7 @@ export default function App() {
           className="min-h-screen bg-slate-900 text-white flex flex-col relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-slate-900 to-black opacity-90 z-0" />
 
-        <header className="z-10 p-4 bg-slate-800/80 backdrop-blur-md border-b border-blue-500/30 flex items-center justify-between">
+        <header className="relative z-50 p-4 bg-slate-800/80 backdrop-blur-md border-b border-blue-500/30 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-full overflow-hidden shadow-lg flex-shrink-0 cursor-pointer ${agentGender === 'male' ? 'shadow-blue-500/50 bg-blue-600' : 'shadow-pink-500/50 bg-pink-600'}`} onClick={handleGoLanding} title={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')}>
             <img src="/chino-avatar.webp" alt={agentGender === 'male' ? t('app.avatar_male') : t('app.avatar_female')} style={avatarTint(agentGender)} className="w-full h-full object-cover" />
@@ -613,8 +613,10 @@ export default function App() {
           </a>
           <a href={TAB_ROUTES.agents}
             className={`text-[11px] px-2.5 py-1.5 rounded-full transition-colors ${currentTab === 'agents' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
-            <Users size={11} className="inline mr-0.5" />{t('header.agents', 'Equipo')}
+            <Users size={11} className="inline mr-0.5" />{t('header.agents', 'Agentes IA')}
           </a>
+        </nav>
+        <div className="flex items-center gap-1 flex-shrink-0">
           <div className="w-px h-6 bg-slate-600 mx-1" />
           <button onClick={() => setAgentGender(g => {
               const newG = g === 'male' ? 'female' : 'male'
@@ -631,11 +633,12 @@ export default function App() {
           }} onAcademy={() => setCurrentTab('academy')} />}
           <div className="relative">
             <button onClick={() => setShowLangDropdown(d => !d)}
+              title="Idioma"
               className="p-1 rounded-full bg-slate-800 hover:bg-slate-700 transition-colors text-xs">
               {i18n.language?.startsWith('gl') ? <GaliciaFlag className="w-[18px] h-[12px] inline-block align-middle" /> : i18n.language?.startsWith('en') ? <UKFlag className="w-[18px] h-[12px] inline-block align-middle" /> : <SpainFlag className="w-[18px] h-[12px] inline-block align-middle" />}
             </button>
             {showLangDropdown && (
-              <div className="absolute right-0 top-full mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-50 overflow-hidden min-w-[130px]">
+              <div className="absolute right-0 top-full mt-2 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-[100] overflow-hidden min-w-[140px]">
                 {[
                   { code: 'gl', label: 'Galego', flag: <GaliciaFlag className="w-[18px] h-[14px] inline-block align-middle" /> },
                   { code: 'es', label: 'Español', flag: <SpainFlag className="w-[18px] h-[12px] inline-block align-middle" /> },
@@ -684,7 +687,7 @@ export default function App() {
               </motion.div>
             )}
           </AnimatePresence>
-        </nav>
+        </div>
       </header>
 
       {currentTab === 'profile' ? (
