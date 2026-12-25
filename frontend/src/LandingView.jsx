@@ -98,8 +98,8 @@ export default function LandingView({ agentGender, onEnter, onOpenAgents }) {
         <motion.div key={idx} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}
           className="absolute inset-0"
           style={{ transform: `translate(${mouse.x * -15}px, ${mouse.y * -15}px)` }}>
-          <div className={`absolute inset-0 ${idx === 2 ? 'bg-gradient-to-b from-slate-900/70 via-slate-900/85 to-slate-900' : 'bg-gradient-to-t from-slate-900 via-slate-900/60 to-slate-900/40'} z-10`} />
-          <img src={`${m.img}-1920.webp`} srcSet={coverSrcSet(m.img)} sizes="100vw" width="2560" height="1440" alt={t(`landing.${MOMENT_KEYS[idx]}_title`)} className="w-full h-full object-contain object-center" decoding="async" fetchpriority={idx === 0 ? 'high' : 'auto'} />
+          <div className={`absolute inset-0 ${idx === 2 ? 'bg-gradient-to-b from-slate-900/55 via-slate-900/75 to-slate-900' : 'bg-gradient-to-t from-slate-900 via-slate-900/45 to-slate-900/30'} z-10`} />
+          <img src={`${m.img}-1920.webp`} srcSet={coverSrcSet(m.img)} sizes="100vw" width="2560" height="1440" alt={t(`landing.${MOMENT_KEYS[idx]}_title`)} className={`w-full h-full object-cover ${idx === 2 ? 'object-center' : 'object-center'}`} decoding="async" fetchpriority={idx === 0 ? 'high' : 'auto'} />
         </motion.div>
       </AnimatePresence>
 
