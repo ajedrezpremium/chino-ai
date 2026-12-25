@@ -27,10 +27,10 @@
     "share_native": "Compartir..."
   },
   "landing": {
-    "tagline": "O primeiro axente de IA do fútbol mundial",
+    "tagline": "Axente IA experto do RC Celta",
     "team_cta": "Equipo de axentes",
     "cta": "Falar con Chiño",
-    "subcta": "Pregúntalle o que queiras sobre o Celta",
+    "subcta": "Pregúntalle o que queiras sobre o Celta. Respostas con fontes verificadas.",
     "skip": "Omitir →",
     "language_title": "Elixe o teu idioma",
     "language_sub": "Toda a plataforma no teu idioma",
@@ -55,7 +55,10 @@
     "m3_desc": "Un club, unha cidade, unha historia de superación",
     "m4_title": "2025 · Regreso a Europa",
     "m4_sub": "Celta volve a competición continental",
-    "m4_desc": "Cuartos UEFA · 6º en LaLiga · Ilusión renovada"
+    "m4_desc": "Cuartos UEFA · 6º en LaLiga · Ilusión renovada",
+    "trust": "Demo en produción · 1.419 feitos verificados · GL/ES/EN · 24/7",
+    "disclaimer": "Proxecto demo non oficial. RC Celta e as súas marcas pertencen aos seus titulares.",
+    "cta_pitch": "Ver presentación"
   },
   "chat": {
     "placeholder": "Pregúntalle a Chiño...",
@@ -239,7 +242,8 @@
     "tickets": "Entradas",
     "membership_card": "Carnet Celtista",
     "gamer_short": "Chiño Gamer",
-    "experiences_title": "Experiencias"
+    "experiences_title": "Experiencias",
+    "quote": "\"IA celeste experta, con fontes verificadas\""
   },
   "business": {
     "title": "📊 Business Case",
@@ -390,19 +394,69 @@
       "Resposta co especialista axeitado"
     ],
     "items": {
-      "historiador": { "name": "Historiador", "desc": "Historia do Celta 1923–hoxe, EuroCelta, récords e lendas.", "example": "Cóntame a historia do EuroCelta" },
-      "competicion": { "name": "Competición", "desc": "LaLiga, Copa, Europa, clasificación e calendario.", "example": "Como vai a Liga?" },
-      "plantilla": { "name": "Plantilla & Análise", "desc": "Aliñacións, canteira, As Celtas e estilo de xogo.", "example": "Quen é o adestrador e como está a plantilla?" },
-      "servicio": { "name": "Servizo ao Celtista", "desc": "Abonos, entradas, Tour, horarios e accesos.", "example": "Como renovo o meu abono?" },
-      "comercial": { "name": "Comercial", "desc": "Tenda oficial e ofertas; máximo un cupón real con intención.", "example": "Que ofertas hai na tenda oficial?" },
-      "mentor": { "name": "Mentor do Desafío", "desc": "Trivial, retos e explicación do dato correcto.", "example": "Ponme a proba co Desafío Celeste" },
-      "direccion": { "name": "Dirección & Negocio", "desc": "KPIs, CRM, embudo e análise directiva.", "example": "Resumo de KPIs e CRM do club" },
-      "deportivo_interno": { "name": "Deportivo Interno", "desc": "Scouting, rendemento e análise do rival.", "example": "Informe de scouting e rendemento do rival" },
-      "personas": { "name": "Persoas & Voluntariado", "desc": "Formación, equipo humano e coordinación.", "example": "Plan de formación e coordinación de voluntariado" },
-      "proveedores": { "name": "Provedores", "desc": "Compras, homologación e seguimento.", "example": "Estado de compras e provedores" },
-      "patrocinios": { "name": "Patrocinios & Mecenado", "desc": "Partners, hospitalidade e programas.", "example": "Programa de patrocinadores, mecenado e hospitalidade corporativa" },
-      "fundacion": { "name": "Fundación RC Celta", "desc": "Programas sociais, inclusión e comunidade.", "example": "Programa social da Fundación Celta" }
-    }
+      "historiador": {
+        "name": "Historiador",
+        "desc": "Historia do Celta 1923–hoxe, EuroCelta, récords e lendas.",
+        "example": "Cóntame a historia do EuroCelta"
+      },
+      "competicion": {
+        "name": "Competición",
+        "desc": "LaLiga, Copa, Europa, clasificación e calendario.",
+        "example": "Como vai a Liga?"
+      },
+      "plantilla": {
+        "name": "Plantilla & Análise",
+        "desc": "Aliñacións, canteira, As Celtas e estilo de xogo.",
+        "example": "Quen é o adestrador e como está a plantilla?"
+      },
+      "servicio": {
+        "name": "Servizo ao Celtista",
+        "desc": "Abonos, entradas, Tour, horarios e accesos.",
+        "example": "Como renovo o meu abono?"
+      },
+      "comercial": {
+        "name": "Comercial",
+        "desc": "Tenda oficial e ofertas; máximo un cupón real con intención.",
+        "example": "Que ofertas hai na tenda oficial?"
+      },
+      "mentor": {
+        "name": "Mentor do Desafío",
+        "desc": "Trivial, retos e explicación do dato correcto.",
+        "example": "Ponme a proba co Desafío Celeste"
+      },
+      "direccion": {
+        "name": "Dirección & Negocio",
+        "desc": "KPIs, CRM, embudo e análise directiva.",
+        "example": "Resumo de KPIs e CRM do club"
+      },
+      "deportivo_interno": {
+        "name": "Deportivo Interno",
+        "desc": "Scouting, rendemento e análise do rival.",
+        "example": "Informe de scouting e rendemento do rival"
+      },
+      "personas": {
+        "name": "Persoas & Voluntariado",
+        "desc": "Formación, equipo humano e coordinación.",
+        "example": "Plan de formación e coordinación de voluntariado"
+      },
+      "proveedores": {
+        "name": "Provedores",
+        "desc": "Compras, homologación e seguimento.",
+        "example": "Estado de compras e provedores"
+      },
+      "patrocinios": {
+        "name": "Patrocinios & Mecenado",
+        "desc": "Partners, hospitalidade e programas.",
+        "example": "Programa de patrocinadores, mecenado e hospitalidade corporativa"
+      },
+      "fundacion": {
+        "name": "Fundación RC Celta",
+        "desc": "Programas sociais, inclusión e comunidade.",
+        "example": "Programa social da Fundación Celta"
+      }
+    },
+    "guardrail_title": "Garda de seguridade (anti-alucinación)",
+    "guardrail_desc": "Antes de responder, o sistema comproba a evidencia: cita a fonte, abstense se non hai datos verificados e deriva a unha persoa cando fai falta."
   },
   "errors": {
     "boundary_title": "Upa! Algo foi mal",

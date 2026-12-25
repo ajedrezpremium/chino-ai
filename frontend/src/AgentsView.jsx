@@ -136,6 +136,10 @@ export default function AgentsView({ empresaAccess = false, onAsk }) {
               </div>
             ))}
           </div>
+          <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2.5">
+            <p className="text-[11px] font-black text-emerald-300">{t('agents.guardrail_title')}</p>
+            <p className="text-[11px] text-slate-300 leading-snug mt-0.5">{t('agents.guardrail_desc')}</p>
+          </div>
         </section>
 
       </div>

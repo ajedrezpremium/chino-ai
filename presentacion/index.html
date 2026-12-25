@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Chiño AI · Pitch & Infografías</title>
+<title>Chiño AI · Presentación BF Sport</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Inter, 'Segoe UI', system-ui, Arial, sans-serif; color: #eaf3ff; background: radial-gradient(900px 500px at 90% -10%, rgba(56,189,248,.20), transparent 60%), radial-gradient(700px 450px at 0% 110%, rgba(251,191,36,.10), transparent 60%), #050b17; padding: 48px 28px 64px; }
@@ -12,44 +12,63 @@
   .brand b { color: #7dd3fc; }
   h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.02; letter-spacing: -2px; font-weight: 900; }
   h1 span { color: #7dd3fc; }
-  .lead { margin-top: 12px; color: #a9bfd8; font-size: 17px; line-height: 1.5; max-width: 760px; }
+  .lead { margin-top: 12px; color: #a9bfd8; font-size: 17px; line-height: 1.55; max-width: 860px; }
+  .pillrow { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .pill { font-size:10px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; padding:6px 10px; border-radius:999px; background:rgba(56,189,248,.10); color:#7dd3fc; border:1px solid rgba(56,189,248,.28); }
+  .pill.amber { background:rgba(251,191,36,.10); color:#fbbf24; border-color:rgba(251,191,36,.28); }
+  .pill.green { background:rgba(52,211,153,.10); color:#34d399; border-color:rgba(52,211,153,.28); }
   .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; margin-top: 32px; align-items: start; }
   .card { background: linear-gradient(160deg, rgba(19,39,70,.78), rgba(8,19,38,.7)); border: 1px solid rgba(125,211,252,.18); border-radius: 20px; padding: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
   .card h2 { font-size: 20px; margin-bottom: 8px; }
-  .card p { color: #9fb5ce; font-size: 14px; line-height: 1.45; margin-bottom: 16px; }
+  .card p { color: #9fb5ce; font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
   .links { display: flex; flex-wrap: wrap; gap: 9px; }
   a.btn { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .4px; padding: 9px 13px; border-radius: 10px; color: #06101f; background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
   a.btn.ghost { background: rgba(56,189,248,.08); color: #bfe9ff; border: 1px solid rgba(125,211,252,.28); }
   a.btn.amber { background: linear-gradient(135deg, #fde68a, #fbbf24); }
+  a.btn.green { background: linear-gradient(135deg, #a7f3d0, #34d399); }
   .preview { margin-top: 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(125,211,252,.16); background: #040a15; }
   .preview img { display: block; width: 100%; height: auto; }
   .stack { display: grid; gap: 22px; }
+  .demo { display:grid; gap:10px; margin-top:10px; }
+  .demo .step { padding:12px 14px; border-radius:12px; background:rgba(8,20,39,.55); border:1px solid rgba(125,211,252,.14); }
+  .demo .step b { display:block; color:#7dd3fc; font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .demo .step span { color:#c7d8eb; font-size:13px; line-height:1.45; }
   .footer { margin-top: 34px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #607a9a; }
   .footer b { color: #7dd3fc; }
+  .note { margin-top:18px; font-size:12px; color:#7f97b4; line-height:1.5; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><b>CHIÑO AI</b> · CHESS AI AGENCY · PRESENTACIÓN</div>
-  <h1>Pitch actualizado <span>+ 2 infografías</span></h1>
-  <p class="lead">Versión profesional y visual de la presentación de Chiño AI para el RC Celta: oportunidad de comunidad, solución con gamificación y equipo de agentes coordinado, evidencia de calidad y piloto de 30 días.</p>
+  <div class="brand"><b>CHIÑO AI</b> · CHESS AI AGENCY · CANDIDATURA BF SPORT / IGAPE-XUNTA</div>
+  <h1>Agente IA experto del RC Celta, <span>con fuentes verificadas</span></h1>
+  <p class="lead">Chiño AI es una demo en producción que responde en gallego, español e inglés sobre el RC Celta con un núcleo RAG verificado, gamificación y un equipo de subagentes por área. Proyecto demo no oficial, listo para piloto acotado con supervisión humana.</p>
+  <div class="pillrow">
+    <span class="pill green">● En producción</span>
+    <span class="pill">1.419 hechos verificados</span>
+    <span class="pill">17/17 test de experto</span>
+    <span class="pill amber">BF Sport · A Coruña · 14 ene 2027</span>
+    <span class="pill">GL · ES · EN · 24/7</span>
+  </div>
 
   <div class="grid">
     <div class="card">
       <h2>Pitch deck · 14 diapositivas</h2>
-      <p>Incluye las dos infografías como diapositivas (flujo del abonado y equipo de agentes), datos actualizados de comunidad, RAG y test de experto.</p>
+      <p>Versión para jurado: problema real, solución multiagente, evidencia en producción, demo en 3 escenarios, implantación A (script en web oficial) / B (web agéntica 360), gobernanza, KPIs y piloto alineado con BF Sport.</p>
       <div class="links">
         <a class="btn" href="pitch-deck.html">Abrir deck HTML</a>
         <a class="btn amber" href="pitch-deck.pdf">Descargar PDF</a>
+        <a class="btn green" href="https://chinoaiagent.vercel.app" target="_blank" rel="noreferrer">Abrir demo en vivo</a>
       </div>
       <div class="preview"><img src="infografia-flujo-abonado.png" alt="Vista previa de la infografía del flujo del abonado" loading="lazy" /></div>
+      <p class="note"><b>Guion de demo (90 s):</b> 1) pregunta histórica → respuesta con cita; 2) consulta de abono/servicio → respuesta + derivación a canal oficial; 3) pregunta sin fuente → abstención honesta y derivación humana. Así se demuestra el control de alucinaciones.</p>
     </div>
 
     <div class="stack">
       <div class="card">
         <h2>Infografía 01 · Flujo del abonado</h2>
-        <p>23.000 socios, 13.000 en lista de espera y +10M en RRSS. Viaje de 5 etapas coordinadas entre lo administrativo, técnico y comercial, con gamificación y retorno medible.</p>
+        <p>De la duda a la acción: entrada omnicanal, respuesta verificada, gamificación, cupón/acción y retorno medible (CRM/CEO 360).</p>
         <div class="links">
           <a class="btn" href="infografia-flujo-abonado.html">Abrir HTML</a>
           <a class="btn ghost" href="infografia-flujo-abonado.png">Descargar PNG</a>
@@ -58,7 +77,7 @@
       </div>
       <div class="card">
         <h2>Infografía 02 · Equipo de agentes</h2>
-        <p>Un núcleo RAG compartido, router de intención, 6 agentes públicos y 6 agentes de empresa con acceso por área. Coordinación total bajo la regla de cero invenciones.</p>
+        <p>Un núcleo RAG compartido, router de intención, 6 agentes públicos y 6 de empresa con acceso por área. Regla: cero invenciones, fuente o abstención.</p>
         <div class="links">
           <a class="btn" href="infografia-equipo-agentes.html">Abrir HTML</a>
           <a class="btn ghost" href="infografia-equipo-agentes.png">Descargar PNG</a>
@@ -68,9 +87,20 @@
     </div>
   </div>
 
+  <div class="card" style="margin-top:22px;">
+    <h2>Para el comité BF Sport</h2>
+    <p>Lo que se puede validar en la demo, en directo:</p>
+    <div class="demo">
+      <div class="step"><b>Escenario 1 · Histórico con cita</b><span>“¿Quién es el máximo goleador histórico del Celta y cuántos goles lleva?” → respuesta con dato verificado y fuente visible.</span></div>
+      <div class="step"><b>Escenario 2 · Servicio con derivación</b><span>“¿Cómo renuevo mi abono?” / “¿Qué ofertas hay en la tienda oficial?” → respuesta útil + canal/oferta oficial, sin inventar precios ni fechas.</span></div>
+      <div class="step"><b>Escenario 3 · Abstención segura</b><span>Pregunta sin evidencia en la base → Chiño reconoce el límite, no inventa y deriva a una persona/canal oficial.</span></div>
+    </div>
+    <p class="note">Nota: demo no oficial. RC Celta, su escudo y marcas pertenecen a sus titulares. Cualquier uso de marca, datos o integración requiere acuerdo con el club.</p>
+  </div>
+
   <div class="footer">
-    <span><b>Chiño AI</b> · chinoaiagent.vercel.app · 24-dic-2026</span>
-    <span>Hecho en Vigo · Para o mundo celeste</span>
+    <span><b>Chiño AI</b> · chinoaiagent.vercel.app · 25-dic-2026</span>
+    <span>Chess AI Agency · Feito en Vigo · Para o mundo celeste</span>
   </div>
 </div>
 </body>

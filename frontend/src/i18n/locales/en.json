@@ -27,10 +27,10 @@
     "share_native": "Share..."
   },
   "landing": {
-    "tagline": "The first AI agent in world football",
+    "tagline": "AI expert agent for RC Celta",
     "team_cta": "Agent team",
     "cta": "Talk to Chiño",
-    "subcta": "Ask him anything about Celta",
+    "subcta": "Ask anything about Celta. Answers with verified sources.",
     "skip": "Skip →",
     "language_title": "Choose your language",
     "language_sub": "The whole platform in your language",
@@ -55,7 +55,10 @@
     "m3_desc": "A club, a city, a story of overcoming",
     "m4_title": "2025 · Return to Europe",
     "m4_sub": "Celta returns to continental competition",
-    "m4_desc": "UEFA Quarter-finals · 6th in LaLiga · Renewed hope"
+    "m4_desc": "UEFA Quarter-finals · 6th in LaLiga · Renewed hope",
+    "trust": "Live demo · 1,419 verified facts · GL/ES/EN · 24/7",
+    "disclaimer": "Unofficial demo project. RC Celta and its marks belong to their owners.",
+    "cta_pitch": "View presentation"
   },
   "chat": {
     "placeholder": "Ask Chiño...",
@@ -239,7 +242,8 @@
     "tickets": "Tickets",
     "membership_card": "Celtista Card",
     "gamer_short": "Chiño Gamer",
-    "experiences_title": "Experiences"
+    "experiences_title": "Experiences",
+    "quote": "\"Expert Celta AI, with verified sources\""
   },
   "business": {
     "title": "📊 Business Case",
@@ -390,19 +394,69 @@
       "Answer from the right specialist"
     ],
     "items": {
-      "historiador": { "name": "Historian", "desc": "Celta history 1923–today, EuroCelta, records and legends.", "example": "Tell me the history of EuroCelta" },
-      "competicion": { "name": "Competition", "desc": "LaLiga, Copa, Europe, standings and fixtures.", "example": "How is Celta doing in LaLiga?" },
-      "plantilla": { "name": "Squad & Analysis", "desc": "Line-ups, academy, As Celtas and playing style.", "example": "Who is the coach and how is the squad shaping up?" },
-      "servicio": { "name": "Member Service", "desc": "Season tickets, match tickets, stadium tour, opening hours and access.", "example": "How do I renew my season ticket?" },
-      "comercial": { "name": "Commercial", "desc": "Official store and offers; at most one real coupon when there is buying intent.", "example": "What offers are in the official store?" },
-      "mentor": { "name": "Challenge Mentor", "desc": "Trivia, challenges and explanations of the right answer.", "example": "Test me with the Desafío Celeste" },
-      "direccion": { "name": "Management & Business", "desc": "KPIs, CRM, funnel and management analysis.", "example": "Summary of the club's KPIs and CRM" },
-      "deportivo_interno": { "name": "Internal Sport", "desc": "Scouting, performance and rival analysis.", "example": "Scouting and performance report on the rival" },
-      "personas": { "name": "People & Volunteering", "desc": "Training, people and volunteer coordination.", "example": "Training plan and volunteer coordination" },
-      "proveedores": { "name": "Suppliers", "desc": "Purchasing, homologation and follow-up.", "example": "Purchasing and supplier homologation status" },
-      "patrocinios": { "name": "Sponsorship & Patronage", "desc": "Partners, hospitality and programmes.", "example": "Sponsorship and corporate hospitality programme" },
-      "fundacion": { "name": "Fundación RC Celta", "desc": "Social programmes, inclusion and community.", "example": "Social programme of the Fundación Celta" }
-    }
+      "historiador": {
+        "name": "Historian",
+        "desc": "Celta history 1923–today, EuroCelta, records and legends.",
+        "example": "Tell me the history of EuroCelta"
+      },
+      "competicion": {
+        "name": "Competition",
+        "desc": "LaLiga, Copa, Europe, standings and fixtures.",
+        "example": "How is Celta doing in LaLiga?"
+      },
+      "plantilla": {
+        "name": "Squad & Analysis",
+        "desc": "Line-ups, academy, As Celtas and playing style.",
+        "example": "Who is the coach and how is the squad shaping up?"
+      },
+      "servicio": {
+        "name": "Member Service",
+        "desc": "Season tickets, match tickets, stadium tour, opening hours and access.",
+        "example": "How do I renew my season ticket?"
+      },
+      "comercial": {
+        "name": "Commercial",
+        "desc": "Official store and offers; at most one real coupon when there is buying intent.",
+        "example": "What offers are in the official store?"
+      },
+      "mentor": {
+        "name": "Challenge Mentor",
+        "desc": "Trivia, challenges and explanations of the right answer.",
+        "example": "Test me with the Desafío Celeste"
+      },
+      "direccion": {
+        "name": "Management & Business",
+        "desc": "KPIs, CRM, funnel and management analysis.",
+        "example": "Summary of the club's KPIs and CRM"
+      },
+      "deportivo_interno": {
+        "name": "Internal Sport",
+        "desc": "Scouting, performance and rival analysis.",
+        "example": "Scouting and performance report on the rival"
+      },
+      "personas": {
+        "name": "People & Volunteering",
+        "desc": "Training, people and volunteer coordination.",
+        "example": "Training plan and volunteer coordination"
+      },
+      "proveedores": {
+        "name": "Suppliers",
+        "desc": "Purchasing, homologation and follow-up.",
+        "example": "Purchasing and supplier homologation status"
+      },
+      "patrocinios": {
+        "name": "Sponsorship & Patronage",
+        "desc": "Partners, hospitality and programmes.",
+        "example": "Sponsorship and corporate hospitality programme"
+      },
+      "fundacion": {
+        "name": "Fundación RC Celta",
+        "desc": "Social programmes, inclusion and community.",
+        "example": "Social programme of the Fundación Celta"
+      }
+    },
+    "guardrail_title": "Safety guardrail (anti-hallucination)",
+    "guardrail_desc": "Before answering, the system checks evidence: cites the source, abstains when there is no verified data, and hands off to a human when needed."
   },
   "errors": {
     "boundary_title": "Oops! Something went wrong",
