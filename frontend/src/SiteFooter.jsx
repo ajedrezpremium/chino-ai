@@ -48,8 +48,13 @@ export default function SiteFooter({ className = '', showPlaces = false }) {
 
         {/* Estadio */}
         <div className="text-[10px] leading-relaxed">
-          <p className="font-bold text-white">Estadio Municipal de Abanca Balaídos</p>
-          <p className="text-slate-500">Av. de Balaídos, s/n - 36210 Vigo (Pontevedra)</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=Estadio+Municipal+de+Abanca+Bala%C3%ADdos+Av.+de+Bala%C3%ADdos+s%2Fn+36210+Vigo"
+            target="_blank" rel="noopener noreferrer"
+            className="inline-block hover:text-blue-300 transition-colors"
+            title="Ver en Google Maps">
+            <p className="font-bold text-white hover:text-blue-300 transition-colors">Estadio Municipal de Abanca Balaídos</p>
+            <p className="text-slate-500 hover:text-blue-300/80 transition-colors">Av. de Balaídos, s/n - 36210 Vigo (Pontevedra) · <span className="underline underline-offset-2">Google Maps</span></p>
+          </a>
         </div>
 
         {/* Redes sociais oficiais */}
