@@ -872,6 +872,30 @@ export default function App() {
             </div>
           )}
           <footer className="z-10 p-4 bg-slate-900/90 backdrop-blur-md border-t border-blue-500/30 fixed bottom-0 w-full">
+            {(() => {
+              const demoOn = typeof window !== 'undefined' && /(?:[?&]|^)demo=1(?:&|$)/.test(window.location.search + '&' + window.location.hash)
+              if (!demoOn) return null
+              const lang = i18n.language?.startsWith('en') ? 'en' : i18n.language?.startsWith('gl') ? 'gl' : 'es'
+              const prompts = {
+                es: ['¿Quién es el máximo goleador histórico del Celta?', '¿Cómo renuevo mi abono?', '¿Quién ganó el Balón de Oro jugando en el Celta?'],
+                gl: ['Quen é o máximo goleador histórico do Celta?', 'Como renovo o meu abono?', 'Quen gañou o Balón de Ouro xogando no Celta?'],
+                en: ['Who is Celta\'s all-time top scorer?', 'How do I renew my season ticket?', 'Who won the Ballon d\'Or while playing for Celta?']
+              }[lang]
+              const label = { es: 'Demo jurado', gl: 'Demo xurado', en: 'Jury demo' }[lang]
+              return (
+                <div className="max-w-2xl mx-auto mb-2">
+                  <p className="text-[10px] font-bold text-amber-300/90 mb-1.5">{label} · 3 escenarios</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {prompts.map((p, i) => (
+                      <button key={i} onClick={() => handleSend(p)}
+                        className="text-[10px] px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-100 hover:bg-amber-500/20 transition-colors text-left">
+                        {i + 1}. {p}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })()}
             <div className="flex items-center gap-2 max-w-2xl mx-auto">
               {messages.length > 0 && (
                 <button onClick={clearConversation} title="Borrar conversación"

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CHIÑO AI · One-pager ejecutivo</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, 'Segoe UI', Arial, sans-serif; color: #142033; background: #eef4fb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #f7fbff; padding: 14mm 14mm 12mm; position: relative; overflow: hidden; }
+  .page::before { content:""; position:absolute; top:0; left:0; right:0; height:5px; background: linear-gradient(90deg,#38bdf8,#7c8cff,#fbbf24); }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:10px; }
+  .brand { font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#56708f; }
+  .brand b { color:#0ea5e9; }
+  .tag { font-size:9px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#0f766e; background:#dff7f2; border:1px solid #a7e7d8; padding:5px 8px; border-radius:999px; }
+  h1 { font-size:30px; line-height:1.02; letter-spacing:-1px; color:#0b1f3a; margin-bottom:6px; }
+  h1 span { color:#0ea5e9; }
+  .lead { font-size:12px; line-height:1.5; color:#3f5876; max-width:145mm; }
+  .meta { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .pill { font-size:8px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; padding:4px 7px; border-radius:999px; background:#e8f4ff; color:#1d6ea5; border:1px solid #cfe6fb; }
+  .pill.green { background:#e8faf2; color:#0f8a5f; border-color:#bfead7; }
+  .pill.amber { background:#fff8dd; color:#a16207; border-color:#f3df8a; }
+  .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:10px; margin-top:12px; }
+  .card { background:#fff; border:1px solid #dbe8f5; border-radius:12px; padding:11px 12px; box-shadow:0 4px 10px rgba(20,40,70,.04); }
+  h2 { font-size:10px; font-weight:900; letter-spacing:1.2px; text-transform:uppercase; color:#0b6aa8; margin-bottom:7px; }
+  p, li { font-size:9.6px; line-height:1.45; color:#324a66; }
+  ul { padding-left:14px; }
+  li { margin-bottom:4px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .kpi { background:#0f2746; color:#eef7ff; border-radius:10px; padding:9px 8px; }
+  .kpi .n { font-size:18px; font-weight:900; line-height:1; color:#7dd3fc; }
+  .kpi .l { margin-top:4px; font-size:8px; line-height:1.35; color:#c6d8ec; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .ab h3 { font-size:11px; color:#0b1f3a; margin-bottom:4px; }
+  .ab .rec { margin-top:6px; font-size:8px; font-weight:800; color:#0f8a5f; text-transform:uppercase; letter-spacing:.6px; }
+  table { width:100%; border-collapse:collapse; font-size:9.2px; }
+  td { padding:5px 0; border-bottom:1px solid #e3edf7; vertical-align:top; color:#324a66; }
+  td:first-child { font-weight:700; color:#16324d; width:42%; }
+  .road { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+  .step { background:#f4f9ff; border:1px solid #dbe8f5; border-radius:10px; padding:8px; }
+  .step .d { font-size:7.8px; font-weight:800; color:#a16207; text-transform:uppercase; letter-spacing:.6px; margin-bottom:3px; }
+  .step b { display:block; font-size:9.5px; color:#16324d; margin-bottom:3px; }
+  .step span { font-size:8.6px; line-height:1.35; color:#415a78; }
+  .ask { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .foot { margin-top:10px; padding-top:8px; border-top:1px solid #d7e6f5; display:flex; justify-content:space-between; gap:10px; font-size:8.5px; color:#5a718d; }
+  .disclaimer { margin-top:6px; font-size:8px; line-height:1.4; color:#6a7f97; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <div class="brand"><b>CHIÑO AI</b> · Chess AI Agency · AI · Innovation · Execution</div>
+      <h1>Agente IA experto del <span>RC Celta</span></h1>
+      <p class="lead">Chiño AI es un agente en producción que responde en galego, español e inglés sobre el RC Celta con fuentes verificadas. Coordina un equipo de subagentes por área (servicio, historia, competición, comercial, etc.) bajo supervisión humana, con gamificación y métricas de negocio.</p>
+      <div class="meta">
+        <span class="pill green">En producción</span>
+        <span class="pill">1.419 hechos verificados</span>
+        <span class="pill">17/17 test experto</span>
+        <span class="pill amber">Candidatura BF Sport · 14 ene 2027</span>
+      </div>
+    </div>
+    <div class="tag">Demo no oficial</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Problema y oportunidad</h2>
+      <ul>
+        <li><b>Afición:</b> respuestas inmediatas 24/7 sobre abonos, entradas, historia y competición, en el idioma del usuario.</li>
+        <li><b>Club:</b> menos consultas repetitivas y datos accionables sobre lo que la afición demanda (temas, embudo, CRM).</li>
+        <li><b>Comunidad:</b> 23.000 abonados, 13.000 en lista de espera y +10M en RRSS (datos públicos club/RRSS, ref. 2025–2026, a validar en piloto).</li>
+        <li><b>Galicia:</b> producto sportech replicable a otros clubes y entidades deportivas.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Solución</h2>
+      <ul>
+        <li><b>Agente principal (Chiño)</b> + <b>12 subagentes</b> (6 públicos / 6 de empresa) coordinados por router de intención.</li>
+        <li><b>RAG híbrido</b> (vector + keyword + categoría), rerank local y cita visible de fuente/fecha.</li>
+        <li><b>Gamificación</b>: reto diario, XP, rachas, rankings y cupones canjeables.</li>
+        <li><b>CEO 360</b>: semáforos, embudo, temas demandados y CRM exportable.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">17/17</div><div class="l">Test de experto (objetivo ≥16/17)</div></div>
+    <div class="kpi"><div class="n">1.419</div><div class="l">Hechos verificados con embeddings (0 errores)</div></div>
+    <div class="kpi"><div class="n">7/7</div><div class="l">RAG ampliado (citas y rechazo correcto)</div></div>
+    <div class="kpi"><div class="n">24/24</div><div class="l">Respuestas prod sin reintentos de caso</div></div>
+  </div>
+
+  <div class="two">
+    <div class="card ab">
+      <h2>Implantación (bajo riesgo)</h2>
+      <h3>A. Script en web oficial (recomendada)</h3>
+      <p>Widget embebido conectado al equipo de agentes. Cambios mínimos, menor plazo y menor riesgo. Información y derivación al canal correcto.</p>
+      <div class="rec">Fase 1 · Piloto / time-to-value</div>
+      <h3 style="margin-top:8px;">B. Web agéntica 360</h3>
+      <p>Portal con agentes, panel de objetivos, CRM y trazabilidad completa. Escala tras validar el piloto.</p>
+      <div class="rec" style="color:#6d5bd6;">Fase 2 · Si cumple KPIs</div>
+    </div>
+    <div class="card">
+      <h2>Confianza y gobernanza</h2>
+      <table>
+        <tr><td>0 alucinaciones (objetivo)</td><td>Compromiso verificable: ninguna afirmación factual sin fuente. Si no hay evidencia, Chiño lo dice y deriva a una persona.</td></tr>
+        <tr><td>Supervisión humana</td><td>Las personas aprueban lo sensible; cualquier agente se puede desactivar.</td></tr>
+        <tr><td>Datos y cumplimiento</td><td>RGPD, mínimo dato, alojamiento UE, protección de menores. El usuario sabe que habla con una IA (AI Act).</td></tr>
+        <tr><td>KPIs piloto</td><td>100% con fuente · ≥98% batería control · ≥70% sin humano · &lt;5s · ≥4,2/5 · 0 incidentes datos.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <h2>Hoja de ruta (alineada con BF Sport 25 ene – 25 mar 2027)</h2>
+    <div class="road">
+      <div class="step"><div class="d">Hasta 14 ene</div><b>Demo y control</b><span>Demo estable, guion de presentación y batería inicial.</span></div>
+      <div class="step"><div class="d">25 ene – 28 feb</div><b>MVP</b><span>Entrevistas, inventario de fuentes y MVP (historia + abonos).</span></div>
+      <div class="step"><div class="d">1 – 14 mar</div><b>Medición</b><span>Panel, supervisión humana y pruebas con usuarios.</span></div>
+      <div class="step"><div class="d">15 – 25 mar</div><b>Demo Day</b><span>Resultados, decisión de escalado y plan de implantación.</span></div>
+    </div>
+  </div>
+
+  <div class="ask">
+    <div class="card"><h2>Qué pedimos a BF Sport / IGAPE</h2><p>Acceso a la incubación, mentoría y conexión con entidades tractoras del deporte gallego para validar el MVP.</p></div>
+    <div class="card"><h2>Qué pedimos al RC Celta</h2><p>Un interlocutor, acceso a fuentes validadas y un piloto acotado (15 min/semana). Sin compromiso de marca hasta acuerdo.</p></div>
+  </div>
+
+  <div class="foot">
+    <div><b>Contacto:</b> chinoaiagent.vercel.app · contacto@chessagency.ai<br/><b>Chess AI Agency</b> · Roberto Páramos Domínguez, CEO & Founder</div>
+    <div style="text-align:right;"><b>Hecho en Vigo · Para o mundo celeste</b><br/>25 de diciembre de 2026</div>
+  </div>
+  <div class="disclaimer">Aviso: proyecto/demo no oficial. RC Celta, su escudo y marcas pertenecen a sus titulares. Cualquier uso de marca, datos o integración requiere acuerdo previo con el club. Las métricas de comunidad son referencias públicas a validar en piloto.</div>
+</div>
+</body>
+</html>
