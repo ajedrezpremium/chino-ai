@@ -25,19 +25,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Chiño AI" />
     <link rel="preload" as="image" href="/covers/mostovoi-1920.webp" imagesrcset="/covers/mostovoi-960.webp 960w, /covers/mostovoi-1920.webp 1920w, /covers/mostovoi-2560.webp 2560w" imagesizes="100vw" fetchpriority="high" />
-    <script>
-      // Al activarse una versión nueva del service worker, recargar una vez
-      // para no quedarse con chunks antiguos en caché (evita fotos/JS obsoletos).
-      if ('serviceWorker' in navigator) {
-        let swReloaded = false
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (swReloaded) return
-          swReloaded = true
-          window.location.reload()
-        })
-        navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {})
-      }
-    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-slate-900 text-white">
