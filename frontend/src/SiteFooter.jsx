@@ -23,7 +23,7 @@ const TEXTS = {
   en: { places: 'Official places', cookies: 'Cookie policy' },
 }
 
-export default function SiteFooter({ className = '' }) {
+export default function SiteFooter({ className = '', showPlaces = false }) {
   const { i18n } = useTranslation()
   const lang = (i18n.language || 'gl').slice(0, 2)
   const txt = TEXTS[lang] || TEXTS.gl
@@ -31,18 +31,20 @@ export default function SiteFooter({ className = '' }) {
   return (
     <footer className={`shrink-0 border-t border-blue-500/20 bg-slate-900/60 px-4 py-5 text-center ${className}`}>
       <div className="max-w-3xl mx-auto space-y-4">
-        {/* Lugares oficiais con enlace */}
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300/70 mb-2">{txt.places}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {PLACES.map((p) => (
-              <a key={p.href} href={p.href} target="_blank" rel="noopener noreferrer"
-                className="block rounded-xl border border-slate-700/60 bg-slate-800/50 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white hover:border-blue-500/50 transition-colors">
-                {p.name}
-              </a>
-            ))}
+        {/* Lugares oficiais con enlace (solo en Secciones) */}
+        {showPlaces && (
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300/70 mb-2">{txt.places}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {PLACES.map((p) => (
+                <a key={p.href} href={p.href} target="_blank" rel="noopener noreferrer"
+                  className="block rounded-xl border border-slate-700/60 bg-slate-800/50 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white hover:border-blue-500/50 transition-colors">
+                  {p.name}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Estadio */}
         <div className="text-[10px] leading-relaxed">

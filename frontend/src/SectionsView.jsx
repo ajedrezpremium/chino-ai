@@ -218,7 +218,7 @@ export default function SectionsView({ supabase, onClose }) {
             </a>
           </motion.div>
         ))}
-        <SiteFooter />
+        <SiteFooter showPlaces />
       </div>
     </div>
   )
