@@ -101,7 +101,7 @@ export default function LandingView({ agentGender, onEnter, onOpenAgents }) {
           <div className={`absolute inset-0 ${idx === 2 ? 'bg-gradient-to-b from-slate-900/45 via-slate-900/70 to-slate-900' : 'bg-gradient-to-t from-slate-900 via-slate-900/40 to-slate-900/20'} z-10`} />
           <img src={`${m.img}-1920.webp`} srcSet={coverSrcSet(m.img)} sizes="100vw" width="2560" height="1440" alt={t(`landing.${MOMENT_KEYS[idx]}_title`)}
             className={`w-full h-full object-cover ${
-              idx === 1 ? 'object-[35%_20%] md:object-[center_15%]' :
+              idx === 1 ? 'object-[65%_20%] md:object-[center_15%]' :
               idx === 2 ? 'object-center' :
               idx === 4 ? 'object-[center_25%]' :
               'object-[center_20%] md:object-[center_12%]'
