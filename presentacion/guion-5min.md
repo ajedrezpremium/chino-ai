@@ -12,7 +12,7 @@
 | 2:10–2:50 | **Evidencia** | 4. Calidad verificable | “No es promesa.” 1.419 hechos verificados; 17/17 test experto; 7/7 RAG; 24/24 respuestas prod sin reintentos (23-dic-2026). Cita fuente o se abstiene. |
 | 2:50–3:45 | **Mercado y modelo** | 5. Negocio/CEO 360 | Cliente: club/entidad deportiva. Paga: implantación + suscripción/mantenimiento + módulos (y patrocinio por experiencias). Valor: respuesta 24/7, menos repetitivas, datos de demanda/conversión (CEO 360). Escalable a otros clubes. |
 | 3:45–4:10 | **Diferencia** | 6. Implantación A/B | Hoy: canales separados y sin métrica de demanda. Chiño: responde, cita fuente, deriva y mide. Diferencia: **fuentes verificadas + abstención anti-alucinación + opción A: script/widget en web actual (bajo riesgo)**. |
-| 4:10–4:30 | **Equipo** | 7. Equipo/cierre | Chess AI Agency. Roberto Páramos Domínguez, CEO & Founder. Producto ya desplegado; capacidad de IA, producto y ejecución. |
+| 4:10–4:30 | **Equipo** | 7. Equipo/cierre | “Ejecución real.” Chess AI Agency (Roberto Páramos Domínguez, CEO & Founder): **36 proyectos IA** y producto en producción. Deporte desde dentro: **presidente club Lucena de Vigo +60 eventos**. Conocimiento/formación: **+5.000 alumnos y +25 obras (Diccionario IA)**. |
 | 4:30–4:50 | **Petición** | 8. Cierre (FIJA) | “Pedimos a BF Sport incubación, mentoría y conexión con club tractor. Pedimos al RC Celta un interlocutor y un piloto acotado. Objetivo: MVP en el itinerario 25 ene–25 mar 2027, con KPIs medidos.” **Frase final:** “Chiño AI ya responde. Solo falta ponerlo a trabajar con el club.” |
 
 ## Checklist antes de salir
