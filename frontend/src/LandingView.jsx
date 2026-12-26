@@ -134,19 +134,7 @@ export default function LandingView({ agentGender, onEnter, onOpenAgents }) {
         </div>
       </div>
 
-      {/* Acceso al equipo de subagentes (transparencia del pitch) */}
-      <div className="fixed bottom-6 left-6 z-30 flex flex-col items-start gap-2">
-        {onOpenAgents && (
-          <motion.button onClick={onOpenAgents} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
-            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-full bg-slate-800/80 text-blue-200 border border-blue-500/30 backdrop-blur hover:bg-blue-600 hover:text-white transition-colors">
-            <Users size={13} /> {t('landing.team_cta')}
-          </motion.button>
-        )}
-        <motion.a href="/presentacion/" target="_blank" rel="noreferrer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}
-          className="text-[10px] font-semibold px-3 py-1.5 rounded-full bg-white/5 text-white/70 border border-white/10 backdrop-blur hover:bg-white/10 hover:text-white transition-colors">
-          {t('landing.cta_pitch', 'Ver presentación')}
-        </motion.a>
-      </div>
+
 
       <motion.button onClick={onEnter} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8, type: 'spring', stiffness: 200 }}
         className={`fixed bottom-6 right-6 z-30 w-16 h-16 rounded-full shadow-xl shadow-black/50 hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group ${agentGender === 'male' ? 'bg-gradient-to-br from-blue-500 to-blue-700 hover:shadow-blue-400/60' : 'bg-gradient-to-br from-pink-500 to-pink-700 hover:shadow-pink-400/60'}`}>
